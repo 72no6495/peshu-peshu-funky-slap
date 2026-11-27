@@ -8,7 +8,7 @@ Slap to the groove! A browser slap game with three modes.
 - **Rhythm** – slap to the beat across 9 songs (the last one is hidden).
 - **Memory** – watch the demo, remember it, slap it back.
 
-Earn **Funky Points** while you play and spend them on slap sounds, hit effects, accessories and stages.
+Customize your slap sound, hit effect, accessory and stage – every item is unlocked from the start.
 
 ## Controls
 
@@ -20,7 +20,7 @@ Earn **Funky Points** while you play and spend them on slap sounds, hit effects,
 
 ## Save data
 
-Best scores, Funky Points, items and settings are stored in your browser (localStorage). Clearing the site's data resets them.
+Best scores, your customization and settings are stored in your browser (localStorage). Clearing the site's data resets them.
 
 ## Credits
 
