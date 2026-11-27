@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="ja">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -820,7 +820,7 @@ const I18N = {
       ['Glitchcore Crusher','Drumless glitch'],['Acid Abyss','Dark psy techno'],['Spinning Shiitake','Harsh noise · industrial']],
   },
 };
-let LANG = 'en';   // English by default; the title-screen button switches to Japanese (saved)
+let LANG = 'ja';   // Japanese by default; the title-screen button switches to English (saved)
 const t = (k,...a) => { const v=I18N[LANG][k]; return typeof v==='function' ? v(...a) : v; };
 const sideName = d => t(d);
 const songName = i => I18N[LANG].songs[i][0];
@@ -2661,7 +2661,7 @@ function loadSave(){
   syncOffset=+(store.get('peshu-sync')||0)||0; showSync();
   const o=store.get('peshu-orient'); orientPref = (o==='port'||o==='land') ? o : null;
   const saved=store.get('peshu-lang');
-  LANG = (saved==='ja'||saved==='en') ? saved : 'en';
+  LANG = (saved==='ja'||saved==='en') ? saved : 'ja';
   loadWallet();
 }
 applyLang();
