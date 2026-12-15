@@ -331,6 +331,12 @@ html[lang="en"] .kicker{letter-spacing:.35em}
 /* ---------- title: customize + top-right buttons ---------- */
 .topbtns{position:absolute;top:calc(3*var(--u));right:calc(3*var(--u));z-index:21;display:flex;gap:calc(1.6*var(--u));align-items:center}
 .topbtns .langbtn,.topbtns .orientbtn{position:static}
+.fsbtn{display:grid;place-items:center;width:calc(8.2*var(--u));height:calc(8.2*var(--u));padding:0;border-radius:calc(2*var(--u));border:calc(.5*var(--u)) solid var(--line);
+  background:rgba(29,21,55,.92);color:var(--ink);cursor:pointer}
+.fsbtn svg{width:calc(4.4*var(--u));height:calc(4.4*var(--u));display:block}
+.fsbtn:hover{border-color:var(--hit);color:var(--hit)}
+.fsbtn:focus-visible{outline:calc(.6*var(--u)) solid var(--hit);outline-offset:calc(.5*var(--u))}
+.title-locked .fsbtn{pointer-events:none}
 .custbtn{position:absolute;top:calc(3*var(--u));left:calc(3*var(--u));z-index:21;display:flex;align-items:center;gap:calc(1.8*var(--u));
   padding:calc(1.4*var(--u)) calc(3*var(--u)) calc(1.4*var(--u)) calc(1.6*var(--u));border-radius:calc(2.4*var(--u));border:calc(.5*var(--u)) solid var(--hit);
   background:linear-gradient(135deg,rgba(255,212,59,.22),rgba(255,77,141,.18));color:var(--ink);cursor:pointer;text-align:left}
@@ -614,7 +620,7 @@ html[lang="en"] .kicker{letter-spacing:.35em}
 
     <div class="ov" id="title">
       <button class="custbtn" id="custBtn"><span class="ci">✦</span><span><b data-t="customize"></b></span></button>
-      <div class="topbtns"><button class="orientbtn" id="orientBtn" hidden></button><button class="langbtn" id="langBtn" data-t="lang"></button></div>
+      <div class="topbtns"><button class="fsbtn" id="fsBtn" hidden></button><button class="orientbtn" id="orientBtn" hidden></button><button class="langbtn" id="langBtn" data-t="lang"></button></div>
       <div class="logo">
         <div class="kicker" data-t="kicker"></div>
         <h1 data-t="logo"></h1>
@@ -729,7 +735,7 @@ const I18N = {
     again:'もう一回', modeTitle:t=>`${t}モード`, retry:'もう一回', toSongs:'曲選択へ', toModes:'モード選択へ',
     share:'結果をシェア', copied:'結果をコピーしました', copyFail:'コピーできませんでした',
     shareText:(m,l,s)=>`ファンキーペシュペシュ【${m}】${l} ${s}！`,
-    toLand:'横画面', toPort:'縦画面',
+    toLand:'横画面', toPort:'縦画面', fsOn:'全画面表示', fsOff:'全画面を終了',
     customize:'カスタマイズ', cat_snd:'効果音', cat_fx:'エフェクト', cat_acc:'アクセサリー', cat_bg:'背景', tryIt:'お試しプレイ', backShop:'◀ ショップにもどる', back:'もどる',
     equip:'装備', equipped:'装備中', preview:'試聴',
     tryKeys:'<kbd>←</kbd> <kbd>E</kbd> <kbd>I</kbd> 左クリック で左 ／ <kbd>→</kbd> <kbd>F</kbd> <kbd>J</kbd> 右クリック で右', tryTouch:'画面の左半分・右半分をタップして試そう',
@@ -785,7 +791,7 @@ const I18N = {
     again:'AGAIN', modeTitle:t=>`${t} mode`, retry:'Retry', toSongs:'Song select', toModes:'Mode select',
     share:'Share result', copied:'Result copied', copyFail:'Could not copy',
     shareText:(m,l,s)=>`PeshuPeshu Funky Slap [${m}] ${l} ${s}!`,
-    toLand:'Landscape', toPort:'Portrait',
+    toLand:'Landscape', toPort:'Portrait', fsOn:'Full screen', fsOff:'Exit full screen',
     customize:'Customize', cat_snd:'Sounds', cat_fx:'Effects', cat_acc:'Accessories', cat_bg:'Stages', tryIt:'Try it', backShop:'◀ Back to shop', back:'Back',
     equip:'Equip', equipped:'Equipped', preview:'Preview',
     tryKeys:'<kbd>←</kbd> <kbd>E</kbd> <kbd>I</kbd> left click = left · <kbd>→</kbd> <kbd>F</kbd> <kbd>J</kbd> right click = right', tryTouch:'Tap the left or right half to try it',
@@ -836,7 +842,7 @@ function applyLang(){
   $('#hint').dataset.touch = touchUI() ? '1' : '';
   if(typeof applyOrient==='function' && $('#orientBtn')) applyOrient();
 }
-function setLang(l){ LANG=l; store.set('peshu-lang', l); applyLang(); refreshBest(); if(state==='select') showSongSel(); if(!$('#help').hidden) renderHelp(); if(!$('#shop').hidden) renderShop(); }
+function setLang(l){ LANG=l; store.set('peshu-lang', l); applyLang(); applyFs(); refreshBest(); if(state==='select') showSongSel(); if(!$('#help').hidden) renderHelp(); if(!$('#shop').hidden) renderShop(); }
 
 /* ---------- share (adds the page link when the game is served from the web) ---------- */
 let toastTimer;
@@ -2107,6 +2113,28 @@ function applyOrient(){
 }
 landMQ.addEventListener ? landMQ.addEventListener('change', applyOrient) : landMQ.addListener(applyOrient);
 window.addEventListener('resize', ()=>{ if(touchUI()) applyOrient(); });
+/* ---------- full screen (hidden where the browser can't do it, e.g. iPhone Safari) ---------- */
+const fsEl = () => document.fullscreenElement || document.webkitFullscreenElement;
+const fsOK = () => !!(document.fullscreenEnabled || document.webkitFullscreenEnabled);
+const FS_ICON = {
+  on:  '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9V3h6M15 3h6v6M21 15v6h-6M9 21H3v-6"/></svg>',
+  off: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3v6H3M21 9h-6V3M15 21v-6h6M3 15h6v6"/></svg>',
+};
+function applyFs(){
+  const btn=$('#fsBtn'); btn.hidden = !fsOK();
+  const on = !!fsEl(), label = t(on ? 'fsOff' : 'fsOn');
+  btn.innerHTML = FS_ICON[on ? 'off' : 'on']; btn.setAttribute('aria-label', label); btn.title = label;
+}
+function toggleFs(){
+  const d=document, el=d.documentElement;
+  try{
+    if(fsEl()) (d.exitFullscreen || d.webkitExitFullscreen).call(d);
+    else { const r=(el.requestFullscreen || el.webkitRequestFullscreen).call(el, {navigationUI:'hide'}); if(r && r.catch) r.catch(()=>{}); }
+  }catch(e){}
+}
+$('#fsBtn').addEventListener('click', ()=>{ sfx.pick(); toggleFs(); });
+['fullscreenchange','webkitfullscreenchange'].forEach(ev=>document.addEventListener(ev, applyFs));
+
 $('#orientBtn').addEventListener('click', ()=>{ sfx.pick(); orientPref = isLand() ? 'port' : 'land'; store.set('peshu-orient', orientPref); applyOrient(); });
 
 
@@ -2891,7 +2919,7 @@ return {
 
 (async function boot(){
   $('#title').classList.add('title-locked');
-  loadSave(); applyLang(); refreshBest();
+  loadSave(); applyLang(); applyFs(); refreshBest();
   // keep the loading screen up until the logo, the character and the fonts are ready (never longer than 8 s)
   const nap = ms => new Promise(r => setTimeout(r, ms));
   const fontsIn = document.fonts && document.fonts.load
