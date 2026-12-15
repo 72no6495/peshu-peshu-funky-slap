@@ -4,8 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>ファンキーペシュペシュ - PeshuPeshu Funky Slap</title>
-<meta name="description" content="Slap to the groove! A rhythm slap game with Speed, Rhythm and Memory modes. Earn Funky Points and customize your slaps. / ビンタで稼げ！リズムに乗ってひっぱたくブラウザゲーム。">
+<meta name="description" content="Slap to the groove! A rhythm slap game with Speed, Rhythm and Memory modes. Customize your slaps. / ビンタで稼げ！リズムに乗ってひっぱたくブラウザゲーム。">
 <meta name="theme-color" content="#0f0b19">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="ペシュペシュ">
 <meta property="og:type" content="website">
 <meta property="og:title" content="ファンキーペシュペシュ - PeshuPeshu Funky Slap">
 <meta property="og:description" content="Slap to the groove! Speed, Rhythm and Memory modes. Free browser game.">
@@ -277,6 +283,8 @@ html[lang="en"] .kicker{letter-spacing:.35em}
   border:calc(.5*var(--u)) solid var(--left);background:rgba(58,216,255,.12);color:var(--ink);font:calc(3.6*var(--u))/1 var(--f-display);cursor:pointer}
 .helpbtn b{display:grid;place-items:center;width:calc(4.4*var(--u));height:calc(4.4*var(--u));border-radius:50%;background:var(--left);color:var(--bg);font:calc(3*var(--u))/1 var(--f-display)}
 .helpbtn:hover{background:rgba(58,216,255,.24)}
+.btnrow{display:flex;gap:calc(2*var(--u));justify-content:center;flex-wrap:wrap}
+.instbtn b{background:var(--hit)}
 .helpbtn:focus-visible{outline:calc(.6*var(--u)) solid var(--hit);outline-offset:calc(.5*var(--u))}
 .title-locked .helpbtn{pointer-events:none}
 #help{justify-content:flex-start;overflow-y:auto;gap:calc(3*var(--u));padding:calc(5*var(--u)) calc(5*var(--u)) calc(6*var(--u));z-index:25;background:rgba(15,11,25,.96)}
@@ -631,7 +639,7 @@ html[lang="en"] .kicker{letter-spacing:.35em}
         <button class="mode" data-mode="rhythm" style="--c:var(--left)"><div class="ic" data-t="ic_rhythm"></div><div><b data-t="m_rhythm"></b><span data-t="m_rhythm_d"></span></div><em>BEST<strong data-best="rhythm">0</strong></em></button>
         <button class="mode" data-mode="memory" style="--c:var(--right)"><div class="ic" data-t="ic_memory"></div><div><b data-t="m_memory"></b><span data-t="m_memory_d"></span></div><em>BEST<strong data-best="memory">0</strong></em></button>
       </div>
-      <div class="ctrlwrap"><div class="controls" id="controls"></div><button class="helpbtn" id="helpBtn"><b>?</b><span data-t="howTo"></span></button></div>
+      <div class="ctrlwrap"><div class="controls" id="controls"></div><div class="btnrow"><button class="helpbtn" id="helpBtn"><b>?</b><span data-t="howTo"></span></button><button class="helpbtn instbtn" id="installBtn" hidden><b>↓</b><span data-t="install"></span></button></div></div>
       <div class="copy">© 2026 夏之虫叫号エンターテイメント</div>
     </div>
 
@@ -735,7 +743,7 @@ const I18N = {
     again:'もう一回', modeTitle:t=>`${t}モード`, retry:'もう一回', toSongs:'曲選択へ', toModes:'モード選択へ',
     share:'結果をシェア', copied:'結果をコピーしました', copyFail:'コピーできませんでした',
     shareText:(m,l,s)=>`ファンキーペシュペシュ【${m}】${l} ${s}！`,
-    toLand:'横画面', toPort:'縦画面', fsOn:'全画面表示', fsOff:'全画面を終了',
+    install:'ホームに追加', installed:'ホーム画面に追加しました！', toLand:'横画面', toPort:'縦画面', fsOn:'全画面表示', fsOff:'全画面を終了',
     customize:'カスタマイズ', cat_snd:'効果音', cat_fx:'エフェクト', cat_acc:'アクセサリー', cat_bg:'背景', tryIt:'お試しプレイ', backShop:'◀ ショップにもどる', back:'もどる',
     equip:'装備', equipped:'装備中', preview:'試聴',
     tryKeys:'<kbd>←</kbd> <kbd>E</kbd> <kbd>I</kbd> 左クリック で左 ／ <kbd>→</kbd> <kbd>F</kbd> <kbd>J</kbd> 右クリック で右', tryTouch:'画面の左半分・右半分をタップして試そう',
@@ -791,7 +799,7 @@ const I18N = {
     again:'AGAIN', modeTitle:t=>`${t} mode`, retry:'Retry', toSongs:'Song select', toModes:'Mode select',
     share:'Share result', copied:'Result copied', copyFail:'Could not copy',
     shareText:(m,l,s)=>`PeshuPeshu Funky Slap [${m}] ${l} ${s}!`,
-    toLand:'Landscape', toPort:'Portrait', fsOn:'Full screen', fsOff:'Exit full screen',
+    install:'Install', installed:'Added to your home screen!', toLand:'Landscape', toPort:'Portrait', fsOn:'Full screen', fsOff:'Exit full screen',
     customize:'Customize', cat_snd:'Sounds', cat_fx:'Effects', cat_acc:'Accessories', cat_bg:'Stages', tryIt:'Try it', backShop:'◀ Back to shop', back:'Back',
     equip:'Equip', equipped:'Equipped', preview:'Preview',
     tryKeys:'<kbd>←</kbd> <kbd>E</kbd> <kbd>I</kbd> left click = left · <kbd>→</kbd> <kbd>F</kbd> <kbd>J</kbd> right click = right', tryTouch:'Tap the left or right half to try it',
@@ -2132,6 +2140,18 @@ function toggleFs(){
     else { const r=(el.requestFullscreen || el.webkitRequestFullscreen).call(el, {navigationUI:'hide'}); if(r && r.catch) r.catch(()=>{}); }
   }catch(e){}
 }
+/* ---------- install to the home screen (Android Chrome etc.) + offline cache ---------- */
+let installEvt = null;
+window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); installEvt = e; $('#installBtn').hidden = false; });
+window.addEventListener('appinstalled', () => { installEvt = null; $('#installBtn').hidden = true; toast(t('installed')); });
+$('#installBtn').addEventListener('click', async () => {
+  sfx.pick(); if(!installEvt) return;
+  installEvt.prompt(); try{ await installEvt.userChoice; }catch(e){}
+  installEvt = null; $('#installBtn').hidden = true;
+});
+if('serviceWorker' in navigator && (location.protocol==='https:' || location.hostname==='localhost') && !/claude\.ai|claudeusercontent/.test(location.hostname))
+  window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(()=>{}));
+
 $('#fsBtn').addEventListener('click', ()=>{ sfx.pick(); toggleFs(); });
 ['fullscreenchange','webkitfullscreenchange'].forEach(ev=>document.addEventListener(ev, applyFs));
 

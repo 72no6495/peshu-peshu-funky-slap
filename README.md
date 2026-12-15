@@ -10,6 +10,10 @@ Slap to the groove! A browser slap game with three modes.
 
 Customize your slap sound, hit effect, accessory and stage – every item is unlocked from the start.
 
+## Install (Android)
+
+Open the game in Chrome and tap **ホームに追加 / Install** on the title screen (or Chrome menu → *Add to Home screen*). It then launches full screen from its own icon and works offline.
+
 ## Controls
 
 | | Left slap | Right slap |
