@@ -1823,7 +1823,23 @@ const row=s=>s.trim().split(/\s+/).map(nt);  // "a4 . c5" -> [69,null,72]
 function rowLen(r,i){ let j=i+1; while(j<r.length && r[j]==null) j++; return j-i; }
 // Chart clean-up for side B. alt = shortest gap between any two notes, same = shortest gap on one side.
 // Fast runs alternate hands, so everything stays physically playable.
-function finishB(k,song,endT,alt,same,thin=0){   // thin = share of fast in-between notes left out of the chart
+// Hand patterns for the late songs. The song is cut into short phrases and each one gets its own sticking.
+const STICK={alt:['LR'], dbl:['LLRR'], tri:['LLR','LRR'], para:['LRLLRLRR','LRLRLL','LLRLRR'], jack:['LLLLRRRR','LLLRRR','LLLLLLRR']};
+// mix = {len: phrase length (s), dbl: shortest gap inside a double, jack: shortest gap in 3+ on one side, w: [pattern, share]...}
+function mixHands(k,notes,mix){
+  const out=[], last={L:-9,R:-9}; let chunk=-1, pat='LR', i=0, swap=false, prev='', run=0, rd='';
+  const tot=mix.w.reduce((a,x)=>a+x[1],0), t0=k.T0;
+  for(const n of notes){
+    const c=Math.floor((n.t-t0)/mix.len+.01);
+    if(c!==chunk){ chunk=c; let nm; do{ let r=k.R()*tot; nm=mix.w.find(x=>(r-=x[1])<0)[0]; }while(nm===prev); prev=nm; pat=k.pick(STICK[nm]); i=0; swap=k.R()<.5; }
+    let d=pat[i%pat.length]; if(swap) d=d==='L'?'R':'L';
+    const g=n.t-last[d], cnt=rd===d?run+1:1;
+    if(g<(cnt>2?mix.jack:mix.dbl)-.002) continue;   // too fast for one hand: leave a hole, which gives the phrase a gallop
+    run=cnt; rd=d; last[d]=n.t; i++; out.push({...n,dir:d});
+  }
+  return out;
+}
+function finishB(k,song,endT,alt,same,thin=0,mix=null){   // thin = share of fast in-between notes left out of the chart
   k.ev.sort((a,c)=>a.t-c.t); k.raw.sort((a,c)=>a.t-c.t);
   const notes=[], last={L:-9,R:-9}; let lt=-9, dir=k.R()<.5?'L':'R';
   for(const n of k.raw){
@@ -1833,7 +1849,7 @@ function finishB(k,song,endT,alt,same,thin=0){   // thin = share of fast in-betw
     if(n.t-last[d]<same-.002) continue;
     notes.push({t:n.t,dir:d,hit:false,el:null}); last[d]=lt=n.t; dir=d;
   }
-  return {ev:k.ev, notes, name:song.name, bpm:song.bpm, b:k.b, endT, count:k.count};
+  return {ev:k.ev, notes:mix?mixHands(k,notes,mix):notes, name:song.name, bpm:song.bpm, b:k.b, endT, count:k.count};
 }
 const countB=(k,name='ka')=>{ for(let i=0;i<4;i++) k.at(i*k.b,t=>P(name,t,i===3?5:0,i===3?.6:.4)); };
 
@@ -1946,12 +1962,13 @@ function buildChip(level,song){
       [0,3,6,8,11,14].forEach((x,i)=>{ at(T+x*s,t=>{ P('mk',t,-3,.5); P('nz',t,-4,.3); P('pul',t,c[0]-12+(i%2?1:0),.2,s*2); }); note(T+x*s,i%2?'R':'L'); if(j>1){ at(T+(x+1)*s,t=>P('nz',t,5,.2)); note(T+(x+1)*s); } }); }
   } });
   const endT=k.T0+bar*4*b; [65,69,72,77,81,84,89].forEach((m,i)=>at(endT+i*.045,t=>P('pul',t,m,.18))); at(endT,t=>{ P('tri',t,41,.4); P('nz',t,-8,.4); }); note(endT);
-  return finishB(k,song,endT,.07,.14,.22);
+  return finishB(k,song,endT,.07,.14,.22,{len:4*b,dbl:.145,jack:.145,w:[['alt',35],['tri',20],['para',25],['jack',20]]});
 }
 // B6: footwork — "pe" and "shu" voice chops, 808s, grid flipping between 16ths and triplets
 function buildJuke(level,song){
   const k=songKit(level,song), {b,at,note,R,pick}=k, s=b/4, tr=b/6; countB(k,'clap');
-  const VOX=['p.s.p.s.ppss.p.s','ps.ps.ps.ps.pspp','p..s..p.s.ppsps.','pppsppps.p.spsps','psps..psps..psss'], KK=['K..K..K.K..K..K.','K..K..K..K..K.K.'];
+  const VOX=['p.s.p.s.ppss.p.s','p.p.s.s.pp.ss.ps','p..p..s.s.ppsps.','pp.spp.sss.pss.p','psps..pp.ss.ppss','ppsspp.sps.sppss'],
+    TRI=['ppsppsppspps','psspssppspps','pppsssppssps','pspspsppssps','ssspppsspspp'], KK=['K..K..K.K..K..K.','K..K..K..K..K.K.'];
   const CH=[[57,60,64,67],[53,57,60,64],[50,53,57,60],[52,56,59,62]], RT=[33,29,38,28];
   const vox=(tt,c,p=0)=>{ at(tt,t=>P(c==='p'?'pe':'shu',t,p,.4,0,c==='p'?-.3:.3)); note(tt,c==='p'?'L':'R'); };
   for(let bar=0;bar<28;bar++){
@@ -1961,13 +1978,13 @@ function buildJuke(level,song){
     for(let q=0;q<4;q++){ at(T+(q+.5)*b,t=>P('tik',t,0,.28)); if(q===3||(hot&&q===1)) at(T+q*b,t=>P('clap',t,0,.4)); }
     if(!trip){
       const kp=KK[bar%2]; [...kp].forEach((x,i)=>{ if(x==='K') at(T+i*s,t=>{ P('mk',t,0,.4); P('sub8',t,RT[c],.3,s*2.4); }); });
-      const vp=VOX[bar<4?0:(R()*(bar>=20?5:3))|0]; [...vp].forEach((x,i)=>{ if(x!=='.') vox(T+i*s,x,bar%8>5?3:0); else if(bar>=20&&kp[i]==='K') note(T+i*s); });
+      const vp=VOX[bar<4?0:(R()*(bar>=20?6:4))|0]; [...vp].forEach((x,i)=>{ if(x!=='.') vox(T+i*s,x,bar%8>5?3:0); else if(bar>=20&&kp[i]==='K') note(T+i*s); });
     } else {                                 // triplet bar: 12 pulses, some split into 24th-note rolls
-      for(let i=0;i<12;i++){ const tt=T+i*2*tr, roll=hot&&(bar>=20?i%6>=4:i>=10); at(tt,t=>{ P('mk',t,0,.36); if(i%3===0) P('sub8',t,RT[c],.32,b*.8); }); vox(tt,i%2?'s':'p',i>7?4:0); if(roll){ at(tt+tr,t=>P('tek',t,0,.3)); note(tt+tr); } }
+      const tp=pick(TRI); for(let i=0;i<12;i++){ const tt=T+i*2*tr, roll=hot&&(bar>=20?i%6>=4:i>=10); at(tt,t=>{ P('mk',t,0,.36); if(i%3===0) P('sub8',t,RT[c],.32,b*.8); }); vox(tt,tp[i],i>7?4:0); if(roll){ at(tt+tr,t=>P('tek',t,0,.3)); note(tt+tr); } }
     }
   }
   const endT=k.T0+112*b; at(endT,t=>{ P('sub8',t,33,.6); P('shu',t,0,.5); P('pe',t,0,.4); CH[0].forEach(m=>P('key',t,m,.18)); }); note(endT);
-  return finishB(k,song,endT,.06,.12);
+  return finishB(k,song,endT,.06,.092);
 }
 // B7: speedcore — 250 bpm, distorted kicks, hoover lead, 16th kick bursts
 function buildSpeedcore(level,song){
@@ -1990,7 +2007,7 @@ function buildSpeedcore(level,song){
     if(bar>=4){ if(c===3) roll(T,late?6:8,late?9:7); else if(c===1) roll(T,12,4); else if(late){ roll(T,c===0?4:10,c===0?5:6); } }
   }
   const endT=k.T0+184*b; at(endT,t=>{ P('gab',t,-5,.7); P('cr',t,0,.3); [45,52,57,60,64].forEach(x=>P('hoov',t,x,.1)); }); note(endT);
-  return finishB(k,song,endT,.058,.115);
+  return finishB(k,song,endT,.058,.115,0,{len:4*b,dbl:.115,jack:.115,w:[['alt',38],['dbl',18],['tri',16],['para',16],['jack',12]]});
 }
 // B8: death metal in shifting meters — palm-muted riffs, blast beats, a half-time breakdown, sweep-picked solo
 function buildMetal(level,song){
@@ -2015,7 +2032,7 @@ function buildMetal(level,song){
   solo([[64,67,71,76],[60,64,67,72],[63,66,70,75],[59,63,66,71]],4);
   blast8([52,58,53,59],4); [R5,R1,R5,R3].forEach(p=>riff(p,12,true)); breakdown(1); blast8([52,53,55,58],4); [R4,R4].forEach(p=>riff(p,12,true)); blast8([64,65,58,59],4);
   const endT=T; at(endT,t=>{ P('cr',t,0,.4); P('bk',t,-3,.7); P('pow',t,28,.5); P('pow',t,35,.3); }); note(endT);
-  return finishB(k,song,endT,.056,.11);
+  return finishB(k,song,endT,.056,.11,0,{len:8*s,dbl:.07,jack:.14,w:[['alt',36],['dbl',20],['tri',16],['para',20],['jack',8]]});
 }
 // B9 (hidden): black MIDI — one piano, far too many notes, and a tempo that only ever goes up
 function buildBlackMidi(level,song){
@@ -2049,7 +2066,7 @@ function buildBlackMidi(level,song){
   // finale: a tremolo wall, one breath, one last slap
   const g=.0625; for(let i=0;i<40;i++){ const tt=T+i*g; [48,60,72,84].forEach((m,j)=>K(tt,m+up+((i*(j+2))%12),.12,.1)); if(i%14!==13) note(tt); } T+=40*g;
   const endT=T+.55; [24,36,43,48,55,60,63,67,72,79,84,91,96].forEach(m=>at(endT,t=>P('key',t,m,.2))); at(endT,t=>{ P('cr',t,0,.25); P('bk',t,-4,.5); }); note(endT);
-  return finishB(k,song,endT,.0605,.12);
+  return finishB(k,song,endT,.0605,.12,0,{len:.75,dbl:.066,jack:.11,w:[['alt',38],['dbl',18],['tri',16],['para',20],['jack',8]]});
 }
 /* ---------- side A songs 2-4 (they use the sampled instruments above) ---------- */
 // A2: reggae dub — one-drop drums, offbeat guitar, bubbling organ, melodica with echoes
