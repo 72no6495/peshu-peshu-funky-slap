@@ -179,7 +179,9 @@ body{height:100%;margin:0;background:var(--bg);color:var(--ink);font-family:var(
 .step:focus-visible{outline:calc(.6*var(--u)) solid var(--hit);outline-offset:calc(.5*var(--u))}
 .sync b{min-width:calc(15*var(--u));text-align:center;font:calc(4*var(--u))/1 var(--f-display);color:var(--hit);font-variant-numeric:tabular-nums}
 .selfoot{display:flex;gap:calc(3*var(--u));width:100%}
-.selfoot>*{flex:1}
+.selfoot{flex-wrap:wrap}
+.selfoot>*{flex:1 1 40%}
+.selfoot>.btn{flex-basis:100%}
 .toggle{display:flex;align-items:center;justify-content:space-between;gap:calc(2*var(--u));padding:calc(2*var(--u)) calc(2*var(--u)) calc(2*var(--u)) calc(3.5*var(--u));border-radius:calc(2.6*var(--u));border:calc(.6*var(--u)) solid var(--line);
   background:rgba(29,21,55,.92);color:var(--ink);font:calc(3.6*var(--u))/1.2 var(--f-ui);cursor:pointer;text-align:left}
 .toggle span{white-space:nowrap;font-size:calc(3.3*var(--u))}
@@ -578,6 +580,42 @@ html[lang="en"] .kicker{letter-spacing:.35em}
 .bgx .sky{left:0;right:0;bottom:0;height:42%}
 .bgx .sky svg{display:block;width:100%;height:100%}
 @media (prefers-reduced-motion:reduce){.bgx,.bgx *{animation:none!important;transition:none!important}}
+
+/* ---------- rhythm: drum style (horizontal bar on top, drum pad below) ---------- */
+.drumui{position:absolute;inset:0;z-index:4;pointer-events:none}
+.stage.drum{--dx:calc(20*var(--u));--by:20%}
+.dbar{position:absolute;left:0;right:0;top:calc(var(--by) - 9*var(--u));height:calc(18*var(--u));
+  background:linear-gradient(rgba(15,11,25,.5),rgba(15,11,25,.72));border-block:calc(.5*var(--u)) solid var(--line);
+  box-shadow:inset 0 calc(4*var(--u)) calc(6*var(--u)) calc(-4*var(--u)) rgba(255,255,255,.06)}
+.dbar::after{content:"";position:absolute;left:var(--dx);right:0;top:50%;height:calc(.4*var(--u));background:rgba(255,255,255,.08)}
+.dcirc{position:absolute;left:var(--dx);top:var(--by);width:calc(15*var(--u));aspect-ratio:1;translate:-50% -50%;border-radius:50%;z-index:1;
+  border:calc(.8*var(--u)) solid var(--ink);box-shadow:0 0 0 calc(1.2*var(--u)) rgba(255,255,255,.12),0 0 calc(3*var(--u)) rgba(255,255,255,.25)}
+.dcirc.hit{animation:dcirc .16s ease-out}
+@keyframes dcirc{0%{scale:1.14}100%{scale:1}}
+.dnote{position:absolute;left:0;top:var(--by);width:calc(11.5*var(--u));aspect-ratio:1;translate:-50% -50%;border-radius:50%;z-index:2;
+  display:grid;place-items:center;font:calc(4*var(--u))/1 var(--f-display);color:var(--bg);
+  border:calc(.7*var(--u)) solid #fff;box-shadow:0 0 0 calc(.6*var(--u)) rgba(15,11,25,.75)}
+.dnote.R{background:radial-gradient(circle at 40% 35%,#ffb3cf,var(--right) 60%)}
+.dnote.L{background:radial-gradient(circle at 40% 35%,#b9f2ff,var(--left) 60%);width:calc(13*var(--u))}
+.dnote.gone{animation:dgone .2s ease-out forwards}
+@keyframes dgone{to{scale:1.6;opacity:0}}
+.dpad{position:absolute;left:4%;right:4%;top:47%;bottom:3%;border-radius:calc(5*var(--u));
+  background:linear-gradient(rgba(58,216,255,.07),rgba(58,216,255,.15));border:calc(.6*var(--u)) solid rgba(58,216,255,.45)}
+.dpad>span{position:absolute;top:calc(3*var(--u));font-size:calc(3.2*var(--u));letter-spacing:.1em;color:var(--left);opacity:.8}
+.dpad>span.a{left:calc(4*var(--u))} .dpad>span.b{right:calc(4*var(--u))}
+.dhead{position:absolute;left:50%;top:52%;width:calc(56*var(--u));max-height:84%;aspect-ratio:1;translate:-50% -50%;border-radius:50%;
+  display:grid;place-items:center;color:var(--right);font-size:calc(3.6*var(--u));letter-spacing:.1em;
+  background:radial-gradient(circle,rgba(255,77,141,.28),rgba(255,77,141,.1) 70%);border:calc(.8*var(--u)) solid rgba(255,77,141,.7);
+  box-shadow:inset 0 0 0 calc(2.4*var(--u)) rgba(15,11,25,.35)}
+.dpad.hit{animation:dpadL .18s ease-out}
+.dhead.hit{animation:dpadR .18s ease-out}
+@keyframes dpadL{0%{background-color:rgba(58,216,255,.18);border-color:var(--left)}}
+@keyframes dpadR{0%{scale:.97;background-color:rgba(255,77,141,.22);border-color:var(--right)}}
+.dpop{position:absolute;inset:0;pointer-events:none;z-index:3}
+.stage.drum .combo{top:36%}
+.stage.drum .phase{bottom:auto;top:43%}
+.stage.drum .hint{display:none}
+
 </style>
 
 </head>
@@ -604,6 +642,11 @@ html[lang="en"] .kicker{letter-spacing:.35em}
     <div class="rays" id="rays"></div>
     <div class="charwrap" id="charwrap"><div class="char" id="char"></div></div>
     <div class="hint" id="hint" hidden><div class="l" data-t="hintL"></div><div class="r" data-t="hintR"></div></div>
+    <div class="drumui" id="drum" hidden>
+      <div class="dbar"></div><div class="dcirc" id="dCirc"></div><div id="dNotes"></div>
+      <div class="dpad" id="dPad"><span class="a" data-t="drumL"></span><span class="b" data-t="drumL"></span><div class="dhead" id="dHead"><span data-t="drumR"></span></div></div>
+      <div class="dpop" id="dPop"></div>
+    </div>
     <div class="lane" id="lane" hidden>
       <div class="frame L" id="frameL"><b data-t="L"></b></div>
       <div class="frame R" id="frameR"><b data-t="R"></b></div>
@@ -687,6 +730,7 @@ html[lang="en"] .kicker{letter-spacing:.35em}
         <button class="step" id="syncMinus" data-ta="syncMinus" aria-label="-">−</button><b id="syncVal">0ms</b><button class="step" id="syncPlus" data-ta="syncPlus" aria-label="+">＋</button></div>
       <div class="selfoot">
         <button class="toggle" id="autoBtn" aria-pressed="false"><span data-t="demo"></span><i>OFF</i></button>
+        <button class="toggle" id="drumBtn" aria-pressed="false"><span data-t="drumMode"></span><i>OFF</i></button>
         <button class="btn" id="selBack" data-t="back"></button>
       </div>
     </div>
@@ -729,7 +773,7 @@ const I18N = {
     ctrl_desk:'<kbd>左クリック</kbd> <kbd>←</kbd> 左ビンタ　<kbd>右クリック</kbd> <kbd>→</kbd> 右ビンタ<br>音が出ます。音量に注意',
     hintL:'◀ 左をタップ', hintR:'右をタップ ▶', L:'左', R:'右', Lw:'左', Rw:'右', quit:'タイトルにもどる',
     rhythmMode:'リズムモード', pickSong:'曲をえらぶ', sync:'タイミング調整', syncHelp:'音が遅れて聞こえるなら＋',
-    syncMinus:'譜面を早める', syncPlus:'譜面を遅らせる', demo:'お手本プレイ', back:'もどる',
+    syncMinus:'譜面を早める', syncPlus:'譜面を遅らせる', demo:'お手本プレイ', drumMode:'ドラム操作', drumL:'左ペシュ', drumR:'右ペシュ', back:'もどる',
     locked:'1〜8曲目を全部クリアで解放', demoNow:'▶ お手本プレイ中',
     songN:n=>`${n}曲目`, slaps:'ビンタ数', limit:s=>`猶予 ${s}秒`, timeUp:'時間切れ！',
     wrongSide:d=>`逆だ！ 正解は${d}`, lvReached:'到達レベル', finalLimit:'最終の猶予', sec:s=>`${s}秒`,
@@ -785,7 +829,7 @@ const I18N = {
     ctrl_desk:'<kbd>Left click</kbd> <kbd>←</kbd> slap left　<kbd>Right click</kbd> <kbd>→</kbd> slap right<br>This game has sound. Mind the volume.',
     hintL:'◀ Tap left', hintR:'Tap right ▶', L:'L', R:'R', Lw:'LEFT', Rw:'RIGHT', quit:'Back to title',
     rhythmMode:'Rhythm mode', pickSong:'Pick a song', sync:'Timing offset', syncHelp:'Use + if the music sounds late',
-    syncMinus:'Notes earlier', syncPlus:'Notes later', demo:'Demo play', back:'Back',
+    syncMinus:'Notes earlier', syncPlus:'Notes later', demo:'Demo play', drumMode:'Drum style', drumL:'Left slap', drumR:'Right slap', back:'Back',
     locked:'Clear songs 1–8 to unlock', demoNow:'▶ DEMO PLAY',
     songN:n=>`Song ${n}`, slaps:'SLAPS', limit:s=>`Limit ${s}s`, timeUp:'Time up!',
     wrongSide:d=>`Wrong side! It was ${d}`, lvReached:'Level reached', finalLimit:'Final limit', sec:s=>`${s}s`,
@@ -915,10 +959,10 @@ function hitAnim(dir, strong){
 function flash(red){
   const f=$('#flash'); f.classList.remove('go','red'); void f.offsetWidth; f.classList.add('go'); if(red) f.classList.add('red');
 }
-function popText(text, x, y, color){
+function popText(text, x, y, color, layer){
   const p=document.createElement('div'); p.className='pop'; p.textContent=text;
   p.style.left=pos(x); p.style.top=pos(y); p.style.color=color||'var(--ink)';
-  fx.appendChild(p); setTimeout(()=>p.remove(), 600);
+  (layer||fx).appendChild(p); setTimeout(()=>p.remove(), 600);
 }
 function frameFlash(dir){
   const f = dir==='L'?$('#frameL'):$('#frameR');
@@ -1749,7 +1793,7 @@ function setGauge(v){ v=Math.max(0,Math.min(1,v)); hud.fill.style.transform=`sca
 let timers=[];
 function later(fn,ms){ const id=setTimeout(fn,ms); timers.push(id); return id; }
 function clearAll(){ timers.forEach(clearTimeout); timers=[]; cancelAnimationFrame(loopId); stopMusic(); fx.innerHTML=''; $('#big').innerHTML='';
-  document.querySelectorAll('.lane .mark').forEach(m=>m.remove()); $('#frameL').classList.remove('demo'); $('#frameR').classList.remove('demo'); }
+  document.querySelectorAll('.lane .mark, .dnote').forEach(m=>m.remove()); $('#frameL').classList.remove('demo'); $('#frameR').classList.remove('demo'); setDrum(false); }
 
 function enterPlayUI(){
   $('#title').hidden=true; $('#result').hidden=true; $('#songsel').hidden=true; $('#lane').classList.remove('dense');
@@ -1849,7 +1893,8 @@ function startRhythm(idx){
   clearAll(); mode='rhythm'; enterPlayUI();
   const song=buildSong(idx+1);
   $('#lane').classList.toggle('dense', idx>=2);
-  Object.assign(RM,{secretHit:false, idx, level:idx+1, total:0, maxCombo:0, song, notes:song.notes, lastCount:0, life:100, combo:0, cnt:{P:0,G:0,D:0,M:0}, running:true,
+  if(drumPref){ $('#lane').hidden=true; $('#hint').hidden=true; setDrum(true); }
+  Object.assign(RM,{drum:drumPref, secretHit:false, idx, level:idx+1, total:0, maxCombo:0, song, notes:song.notes, lastCount:0, life:100, combo:0, cnt:{P:0,G:0,D:0,M:0}, running:true,
     approach: APPROACH[idx]});
   RM.auto=autoPlay; RM.inputs=0; if(idx!==0) secretCount=0; armBest(songBest[idx]);
   hud.phase.hidden=!RM.auto; hud.phase.textContent=t('demoNow'); hud.phase.style.color='var(--ok)';
@@ -1872,15 +1917,23 @@ function rhythmLoop(){
   // count-in display
   const into=now-RM.t0;
   if(into>=0 && into<(RM.song.count||4)*RM.song.b){ const n=Math.floor(into/RM.song.b)+1; if(RM.lastCount!==n){ RM.lastCount=n; big(String(n),false,RM.song.b*900); } }
+  const v = RM.drum ? DRUM_SPEED*RM.du/A : 0;                 // px per second along the bar
+  const reach = RM.drum ? (RM.dW - RM.dcx + 12*RM.du)/v : A;   // how long a note is on screen
   for(const n of RM.notes){
     if(n.hit) continue;
     const dt=n.at-now;
-    if(dt>A) break;
-    if(!n.el){ n.el=makeMark(n.dir, top); n.el.style.transition='none'; }
-    const y=FACE_Y-(dt/A)*(FACE_Y-top);
-    n.el.style.top=y+'%'; n.el.style.opacity= y<top+3 ? (y-top)/3 : 1;
+    if(dt>reach) break;
+    if(RM.drum){
+      if(!n.el) n.el=makeDrumNote(n.dir);
+      n.el.style.left=(RM.dcx+dt*v).toFixed(1)+'px';
+    } else {
+      if(dt>A) break;
+      if(!n.el){ n.el=makeMark(n.dir, top); n.el.style.transition='none'; }
+      const y=FACE_Y-(dt/A)*(FACE_Y-top);
+      n.el.style.top=y+'%'; n.el.style.opacity= y<top+3 ? (y-top)/3 : 1;
+    }
     if(RM.auto && !n.s && AC.currentTime>=n.at-0.12){ n.s=true; slapSound(n.dir,1.1,n.at); }
-    if(RM.auto && dt<=0){ hitAnim(n.dir,true); judge(n,'P'); continue; }
+    if(RM.auto && dt<=0){ hitAnim(n.dir,true); if(RM.drum) drumFlash(n.dir); judge(n,'P'); continue; }
     if(dt<-WIN.D){ judge(n,'M'); }
   }
   if(now>RM.endAt){ rhythmClear(); return; }
@@ -1892,15 +1945,17 @@ function judge(n,k){
   n.hit=true; RM.cnt[k]++;
   if(n.el){ if(k==='M'){ n.el.remove(); } else { n.el.classList.add('gone'); const e=n.el; setTimeout(()=>e.remove(),220); } n.el=null; }
   const [txt,col,pts]=JTEXT[k];
-  popText(txt, LANE_X[n.dir], FACE_Y+11, col);
+  if(RM.drum) popText(txt, 'var(--dx)', 'calc(var(--by) + 14*var(--u))', col, $('#dPop'));
+  else popText(txt, LANE_X[n.dir], FACE_Y+11, col);
   if(k==='M'){ RM.combo=0; RM.life-=9; flash(true); }
-  else { RM.combo++; RM.maxCombo=Math.max(RM.maxCombo,RM.combo); RM.total+=pts*(1+Math.min(RM.combo,100)/50|0); checkBest(RM.total); RM.life=Math.min(100,RM.life+(k==='P'?2:1)); frameFlash(n.dir); }
+  else { RM.combo++; RM.maxCombo=Math.max(RM.maxCombo,RM.combo); RM.total+=pts*(1+Math.min(RM.combo,100)/50|0); checkBest(RM.total); RM.life=Math.min(100,RM.life+(k==='P'?2:1)); if(!RM.drum) frameFlash(n.dir); }
   hud.comboN.textContent=RM.combo; hud.score.textContent=RM.total; setGauge(RM.life/100);
   if(RM.life<=0) rhythmFail();
 }
 function rhythmInput(dir){
   if(!RM.running || RM.auto) return;
   RM.inputs++;
+  if(RM.drum) drumFlash(dir);
   const now=audioNow();
   let bestN=null, other=null;
   for(const n of RM.notes){
@@ -1913,7 +1968,7 @@ function rhythmInput(dir){
     hitAnim(dir,k==='P'); slapSound(dir,k==='P'?1.15:1); judge(bestN,k);
   } else {
     hitAnim(dir); slapSound(dir,.8);
-    if(other){ RM.combo=0; RM.life-=4; hud.comboN.textContent=0; setGauge(RM.life/100); popText(t('wrong'), LANE_X[dir], FACE_Y+11, 'var(--bad)'); sfx.bad(); if(RM.life<=0) rhythmFail(); }
+    if(other){ RM.combo=0; RM.life-=4; hud.comboN.textContent=0; setGauge(RM.life/100); if(RM.drum) popText(t('wrong'), 'var(--dx)', 'calc(var(--by) + 14*var(--u))', 'var(--bad)', $('#dPop')); else popText(t('wrong'), LANE_X[dir], FACE_Y+11, 'var(--bad)'); sfx.bad(); if(RM.life<=0) rhythmFail(); }
   }
 }
 function rhythmFail(){
@@ -2063,7 +2118,11 @@ stage.addEventListener('pointerdown', e=>{
   if(mode===null) return;
   e.preventDefault();
   let dir;
-  if(e.pointerType==='mouse'){ if(e.button===0) dir='L'; else if(e.button===2) dir='R'; else return; }
+  const drumOn = mode==='rhythm' && stage.classList.contains('drum');
+  if(e.pointerType==='mouse' && e.button===2) dir='R';
+  else if(e.pointerType==='mouse' && e.button!==0) return;
+  else if(drumOn) dir=drumSideAt(e);                       // drum: centre = right, everywhere else = left
+  else if(e.pointerType==='mouse') dir='L';
   else { const r=stage.getBoundingClientRect(); dir=(e.clientX-r.left)<r.width/2?'L':'R'; }
   input(dir);
 });
@@ -2079,6 +2138,46 @@ window.addEventListener('keydown', e=>{
 document.querySelectorAll('.mode').forEach(b=>b.addEventListener('click',()=>{ initAudio(); sfx.pick(); START[b.dataset.mode](true); }));
 $('#quit').addEventListener('click', ()=>{ sfx.pick(); toTitle(); });
 $('#selBack').addEventListener('click', ()=>{ sfx.pick(); toTitle(); });
+
+/* ---------- rhythm: drum style ----------
+   Notes slide along a bar at the top into a circle; the character's face sits behind that circle.
+   Below is a drum: tap the centre to slap right, anywhere else to slap left. */
+let drumPref = false;
+const DRUM_SPEED = 62;          // note speed in --u per (approach time) second, ~ the vertical lane's pace
+function setDrum(on){
+  stage.classList.toggle('drum', on); $('#drum').hidden = !on;
+  if(!on){ for(const el of [charwrap, fx, fxBack]){ el.style.translate=''; el.style.scale=''; el.style.transformOrigin=''; } }
+  else drumLayout();
+}
+function drumLayout(){
+  if(!stage.classList.contains('drum')) return;
+  const sr=stage.getBoundingClientRect(), cr=$('#dCirc').getBoundingClientRect();
+  const tx=cr.left+cr.width/2-sr.left, ty=cr.top+cr.height/2-sr.top;
+  // the face in stage pixels, from the untransformed layout box of the character
+  const fxp=charwrap.offsetLeft+charwrap.offsetWidth*0.514, fyp=charwrap.offsetTop+charwrap.offsetHeight*0.205;
+  const sc=(cr.width*0.86)/(charwrap.offsetWidth*0.175);
+  charwrap.style.transformOrigin=`${fxp-charwrap.offsetLeft}px ${fyp-charwrap.offsetTop}px`;
+  for(const el of [fx, fxBack]) el.style.transformOrigin=`${fxp}px ${fyp}px`;
+  for(const el of [charwrap, fx, fxBack]){ el.style.translate=`${tx-fxp}px ${ty-fyp}px`; el.style.scale=sc.toFixed(3); }
+  const u=sr.height/177.78;
+  RM.dcx=tx; RM.du=u; RM.dW=sr.width;
+}
+window.addEventListener('resize', ()=>requestAnimationFrame(drumLayout));
+function drumSideAt(e){
+  const r=$('#dHead').getBoundingClientRect(), cx=r.left+r.width/2, cy=r.top+r.height/2;
+  return Math.hypot(e.clientX-cx, e.clientY-cy) <= r.width/2 ? 'R' : 'L';
+}
+function drumFlash(dir){
+  const el = dir==='R' ? $('#dHead') : $('#dPad'), c=$('#dCirc');
+  for(const x of [el,c]){ x.classList.remove('hit'); void x.offsetWidth; x.classList.add('hit'); }
+}
+function makeDrumNote(dir){
+  const m=document.createElement('div'); m.className='dnote '+dir; m.textContent=sideName(dir);
+  $('#dNotes').appendChild(m); return m;
+}
+$('#drumBtn').addEventListener('click', ()=>{ initAudio(); sfx.pick(); drumPref=!drumPref; store.set('peshu-drum', drumPref?'1':'0');
+  $('#drumBtn').setAttribute('aria-pressed', drumPref); $('#drumBtn i').textContent=drumPref?'ON':'OFF'; });
+
 let autoPlay=false;
 let syncOffset=0;
 function showSync(){ $('#syncVal').textContent=(syncOffset>0?'+':'')+syncOffset+'ms'; }
@@ -2940,6 +3039,7 @@ return {
 (async function boot(){
   $('#title').classList.add('title-locked');
   loadSave(); applyLang(); applyFs(); refreshBest();
+  drumPref = store.get('peshu-drum')==='1'; $('#drumBtn').setAttribute('aria-pressed', drumPref); $('#drumBtn i').textContent=drumPref?'ON':'OFF';
   // keep the loading screen up until the logo, the character and the fonts are ready (never longer than 8 s)
   const nap = ms => new Promise(r => setTimeout(r, ms));
   const fontsIn = document.fonts && document.fonts.load

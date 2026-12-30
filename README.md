@@ -6,6 +6,7 @@ Slap to the groove! A browser slap game with three modes.
 
 - **Speed** – slap the falling spikes in order, faster and faster.
 - **Rhythm** – slap to the beat across 9 songs (the last one is hidden).
+  Turn on **ドラム操作 / Drum style** on the song list for a drum layout: notes slide along a bar into a circle, tap the drum's centre for a right slap and anywhere else for a left slap.
 - **Memory** – watch the demo, remember it, slap it back.
 
 Customize your slap sound, hit effect, accessory and stage – every item is unlocked from the start.
