@@ -1278,7 +1278,7 @@ const SONGS=[
   {name:'ずれていくガムラン', bpm:158, style:'phase'},
   {name:'割り切れない頬', bpm:152, style:'math'},
   // ---- nameless (23-25)
-  {name:'無名・壱', bpm:150, free:true, style:'nameless1', showBpm:false, nameless:true, dmg:5},
+  {name:'無名・壱', bpm:150, free:true, style:'nameless1', v:2, showBpm:false, nameless:true, dmg:5},
   {name:'無名・弐', bpm:150, free:true, style:'nameless2', showBpm:false, nameless:true, dmg:5},
   {name:'無名・参', bpm:150, free:true, style:'nameless3', v:2, showBpm:false, nameless:true, dmg:4.5},
 ];
@@ -1836,6 +1836,10 @@ const B_DRUM={
   brk:[2.1,(d,sr)=>{ const lp=lpf(sr); let h=0, gate=1; for(let i=0;i<d.length;i++){ const t=i/sr; if(i%700===0) gate=Math.random()<.2?.08:1; if(i%7===0) h=Math.round(Math.tanh(5*(Math.sin(TAU*55*t)+.8*Math.sin(TAU*82.7*t+3*Math.sin(TAU*13*t))+.9*wn()))*5)/5;
     d[i]=lp(h,4200,.8)*gate*Math.min(1,t/.01,(2.1-t)/.15); } }],
   fbk:[1.8,(d,sr)=>{ let ph=0; for(let i=0;i<d.length;i++){ const t=i/sr; ph+=(1150+90*Math.sin(TAU*3.1*t)+260*t)/sr; d[i]=Math.tanh(1.8*Math.sin(TAU*ph))*Math.sin(Math.PI*t/1.8); } }],
+  // toys: rubber squeaker, spring, slide whistle
+  squk:[.16,(d,sr)=>{ let ph=0; for(let i=0;i<d.length;i++){ const t=i/sr, q=t/.16; ph+=(900+900*Math.sin(Math.PI*Math.min(1,q*1.3))+60*Math.sin(TAU*70*t))/sr; d[i]=(Math.tanh(2*Math.sin(TAU*ph))+.12*wn())*Math.sin(Math.PI*q); } }],
+  boing:[.42,(d,sr)=>{ let ph=0; for(let i=0;i<d.length;i++){ const t=i/sr; ph+=(190+260*t+110*Math.sin(TAU*(17-14*t)*t)*Math.exp(-t*4))/sr; d[i]=(Math.sin(TAU*ph)+.5*Math.sin(TAU*2.01*ph)+.3*Math.sin(TAU*3.02*ph))*Math.min(1,t/.003)*Math.exp(-t*7); } }],
+  whis:[.42,(d,sr)=>{ let ph=0; const lp=lpf(sr); for(let i=0;i<d.length;i++){ const t=i/sr, q=t/.42; ph+=(620+1100*q*q+18*Math.sin(TAU*7*t))/sr; d[i]=(Math.sin(TAU*ph)+.15*lp(wn(),2500,1))*Math.min(1,t/.02)*Math.min(1,(1-q)*8); } }],
   pe:[.24,voxGen(520,1900,false,true)], shu:[.26,voxGen(330,1250,true,false)],
 };
 const STR={gtr:-.45, sham:-.38};            // string models ring slightly sharp: their period is short by this many samples; P() corrects it
@@ -2315,15 +2319,48 @@ function finishX(k,song,endT,fill=0){   // fill = share of notes too fast for on
 }
 const nameless=(k,i)=>{ const {at}=k; for(let q=0;q<4;q++) at(q*k.b,t=>{ P('gam',t,36+q*(i+1),.4); P('nz',t,-12,.12); }); };
 const tutti=(k,T,r)=>{ k.at(T,t=>{ P('cr',t,0,.3); P('gab',t,-5,.6); P('gam',t,36,.5); P('pow',t,28,.3); [0,1,6,11,13,18,23].forEach(m=>P('key',t,r+m,.17)); P('hoov',t,45,.14); P('shu',t,-4,.4); }); k.note(T); };
-// D1: a new style, length and tempo every bar or so
+// D1: relentlessly cheerful and completely broken. One sunny tune in a major key keeps coming back in a new
+// toy costume - reversed, skipping, in two keys at once, bending out of tune, speeding up or tripping over.
+const HOOK=[0,4,7,4,9,7,4,null,5,9,12,9,7,5,4,2,0,4,7,12,11,7,9,null,12,11,9,7,5,4,2,null];
+const COSTUME=['box','circus','kawaii','uke','choir','march','polka','toys'];
+function sunny(k,T,s,n,style,key,mode,off,bend){
+  const {at,note,R,pick}=k, ps=STICK[pick(Object.keys(STICK))], pat=pick(ps), sw=R()<.5, TRI=[[0,4,7],[5,9,12],[7,11,14],[0,4,9]]; let tt=T, i=0;
+  for(let x=0;x<n;x++){
+    const st=Math.max(.056,s*Math.pow(bend,x)), h=mode==='rev'?HOOK[(off+n-1-x)%32]:mode==='skip'?HOOK[(off+x%3)%32]:HOOK[(off+x)%32];
+    const acc=x===0||(x%4===0&&n-x>2), ch=TRI[((off+x)>>3)%4], odd=(x>>2)%2, det=mode==='melt'?x*x*.018:0, m=72+key+(h==null?ch[x%3]:h)+det, w=x%2?.4:-.4, u=tt;
+    at(u,t=>{
+      if(style==='box'){ P('gam',t,m+12,.26,.5,w); P('gam',t,m+24,.06,.3,-w); if(acc) ch.forEach(q=>P('key',t,60+key+q,.13)); }
+      else if(style==='circus'){ P('brass',t,m,.17,st*.85,w); if(acc){ P('tuba',t,36+key%7+(odd?7:0),.42); P('bk',t,0,.36); } else if(x%4===2){ ch.forEach(q=>P('brass',t,60+key+q,.06,st)); P('sn',t,3,.24); } }
+      else if(style==='kawaii'){ P('pul',t,m+12,.13,st*.8,w); P('ld',t,m,.1,st); if(acc){ P('bk',t,2,.42); ch.forEach(q=>P('stab',t,60+key+q,.09,st*2)); } else if(x%4===2) P('clap',t,3,.32); }
+      else if(style==='uke'){ if(x%2===0) ch.forEach((q,j)=>P('gtr',t+j*.007,72+key+q,.14,st*1.6,-.2)); P('flute',t,m+12,.13,st*1.3,.2); P(acc?'dum':'clap',t,acc?3:6,acc?.4:.16); }
+      else if(style==='choir'){ P(x%2?'shu':'pe',t,((h==null?0:h)+key)%12+det,.34,0,w); if(acc){ P('org',t,60+key+ch[0],.1,st*3); P('org',t,60+key+ch[1],.1,st*3); P('bk',t,2,.36); } }
+      else if(style==='march'){ P('flute',t,m+12,.2,st*.95); P('sn',t,acc?0:5,acc?.34:.14); if(acc) P('tuba',t,36+key%7,.36); }
+      else if(style==='polka'){ P('mel',t,m,.17,st*.9,w); if(acc) P('tuba',t,36+key%7+(odd?7:0),.42); else P('tek',t,3,.22); if(x%4===2) ch.forEach(q=>P('mel',t,60+key+q,.06,st)); }
+      else { P(pick2(x),t,((h==null?7:h)+key)%12-3,.3,0,w); if(acc) P('bk',t,4,.36); P('gam',t,m,.14,.2); }
+      if(mode==='clash') P('gam',t,m+(style==='box'?6:13),.17,.25,-w);              // the same tune in the wrong key, on top
+    });
+    if(h!=null||x%8!==7||R()<.4){ let d=pat[i++%pat.length]; if(sw) d=d==='L'?'R':'L'; note(u,d); }
+    tt+=st;
+  }
+  return tt;
+}
+const pick2=x=>['squk','boing','squk','ka','squk','whis','boing'][x%7];
+const tada=(k,T,key,big1)=>{ k.at(T,t=>{ P('cr',t,2,.2); P('bk',t,0,.5); P('tuba',t,36+key%7,.4); [0,4,7,12,16,19,24].forEach((q,i)=>{ P('brass',t,60+key+q,.07,.35); P('gam',t+i*.02,72+key+q,.13); }); if(big1) P('whis',t+.12,-3,.22); }); k.note(T); };
 function buildNameless1(level,song){
-  const k=songKit(level,song), {R,pick}=k; nameless(k,0); let T=k.T0, prev='', n=0; const END=T+50;
-  while(T<END){ const p=(T-k.T0)/50; let st; do st=pick(SHARDS); while(st===prev); prev=st;
-    const s=pick([.057,.062,.067,.074])*(1.04-.06*p), len=pick([7,9,10,11,13,15]);
-    T=shard(k,T,s,len,st,.93,n++);
-    if(n%5===4){ const len2=pick([3,4,5]), st2=pick(SHARDS), sd=n; for(let q=0;q<3;q++) T=shard(k,T,s*(1.15-q*.13),len2,st2,1,sd); prev=st2; }     // stutter: the same scrap three times, faster each time
-    if(n%9===8) T+=.32; }
-  T+=.3; tutti(k,T,48); return finishX(k,song,T);
+  const k=songKit(level,song), {at,note,R,pick}=k; for(let q=0;q<4;q++) at(q*k.b,t=>P(q===3?'squk':'gam',t,q===3?4:[72,76,79][q],.3));
+  let T=k.T0, key=0, off=0, prev='', n=0; const END=T+51, X=()=>T-k.T0;
+  // the tune once, straight and innocent, so that the damage is noticeable
+  for(const [st,l] of [['box',16],['uke',16]]){ T=sunny(k,T,.115,l,st,0,'ok',off,1); off+=l; }
+  while(T<END){ const p=X()/51; let st; do st=pick(COSTUME); while(st===prev); prev=st;
+    const mode=pick(p<.25?['ok','ok','skip','rev']:['ok','rev','skip','clash','clash','melt']), l=pick([7,9,10,11,13,15]), s=pick([.066,.069,.073,.079])*(1.05-.05*p);
+    T=sunny(k,T,s,l,st,key,mode,off,pick([1,1,1,.975,1.03])); off=(off+l)%32; n++;
+    if(n%4===3){ const c=pick(COSTUME), kk=key; for(let q=0;q<3;q++) T=sunny(k,T,.076-.004*q,pick([3,5]),c,kk+q*2,'ok',off,1); }     // hop, hop, hop: up a step each time
+    if(n%5===4) key=(key+pick([1,2,4,7]))%12;
+    if(n%8===7){ tada(k,T,key,true); T+=.5; }                                     // "ta-da!" - but it is not over
+  }
+  off=0; for(let q=0;q<4;q++){ T=sunny(k,T,.0665,16,COSTUME[(q*3+1)%8],q*2,q%2?'clash':'ok',off,1); off+=16; }     // big parade
+  T+=.35; tada(k,T,8,false); T+=.42; at(T,t=>P('squk',t,5,.45)); note(T);          // and one last squeak
+  return finishX(k,song,T,.25);
 }
 // D2: two tempos at once, bending against each other
 function buildNameless2(level,song){
@@ -2341,7 +2378,7 @@ const D3_TEMPO=[[0,.66],[9,.52],[17,.4],[23,.23],[27,.37],[33,.18],[37,.27],[42,
 function d3Step(x){ let i=1; while(i<D3_TEMPO.length-1 && D3_TEMPO[i][0]<x) i++; const [a,u]=D3_TEMPO[i-1],[c,v]=D3_TEMPO[i], q=Math.max(0,Math.min(1,(x-a)/(c-a))); return u*Math.pow(v/u,q); }
 function buildNameless3(level,song){
   warmB();                                   // everything plays here at some point: have it ready before the song starts
-  const k=songKit(level,song), {at,note,R,pick}=k; for(let q=0;q<4;q++) at(q*k.b,t=>P('gam',t,72+q*2,.12+.03*q));
+  const k=songKit(level,song), {at,note,R,pick}=k;   // silent count-in: the numbers show, nothing sounds
   const SC=[0,2,3,7,9,10,12,14,15,19,21,22,24], CELL=['x','xx.x','xxx.x','x.xx.xx','xx.xxx','xxxx.x','x.xxx.xx'];
   const LEN=88, X=()=>T-k.T0; let T=k.T0, n=0, deg=4, cell='x', ci=0, pat='LR', pi=0, sw=false, prev='', i=0;
   // background, laid out on the clock rather than on the steps
