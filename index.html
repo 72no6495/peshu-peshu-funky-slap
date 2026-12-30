@@ -648,6 +648,14 @@ html.fsmode .shell{padding:env(safe-area-inset-top,0px) env(safe-area-inset-righ
 html.fsmode .stage,html.fsmode .stage.land{width:100%;height:100%;max-width:none;aspect-ratio:auto;border-radius:0;box-shadow:none}
 html.fsmode .charwrap{top:calc(37.5% - 29.5*var(--u))}   /* keep the face on the judging line whatever the screen's shape */
 html.fsmode .orientbtn{display:none}
+/* corner buttons keep clear of rounded corners and camera holes, even where the browser reports no safe area (e.g. inside line.html) */
+html.fsmode{--edge-y:40px;--edge-x:18px}
+@media (orientation:landscape){html.fsmode{--edge-y:14px;--edge-x:44px}}
+html.fsmode .topbtns{top:max(var(--edge-y),calc(3*var(--u)));right:max(var(--edge-x),calc(3*var(--u)))}
+html.fsmode #title .custbtn{top:max(var(--edge-y),calc(3*var(--u)));left:max(var(--edge-x),calc(3*var(--u)))}
+.fsbtn.on{display:flex;align-items:center;gap:calc(1.4*var(--u));width:auto;padding:0 calc(2.4*var(--u));border-color:var(--hit);color:var(--hit);font:calc(3.2*var(--u))/1 var(--f-ui);white-space:nowrap}
+.fsbtn.on[hidden]{display:none}
+.fsbtn.on svg{width:calc(3.4*var(--u));height:calc(3.4*var(--u))}
 </style>
 
 </head>
@@ -824,7 +832,7 @@ const I18N = {
     again:'もう一回', modeTitle:t=>`${t}モード`, retry:'もう一回', toSongs:'曲選択へ', toModes:'モード選択へ',
     share:'結果をシェア', copied:'結果をコピーしました', copyFail:'コピーできませんでした',
     shareText:(m,l,s)=>`ファンキーペシュペシュ【${m}】${l} ${s}！`,
-    install:'ホームに追加', installed:'ホーム画面に追加しました！', toLand:'横画面', toPort:'縦画面', fsOn:'全画面表示', fsOff:'全画面を終了',
+    install:'ホームに追加', installed:'ホーム画面に追加しました！', toLand:'横画面', toPort:'縦画面', fsOn:'全画面表示', fsOff:'全画面を終了', fsShort:'全画面',
     customize:'カスタマイズ', cat_snd:'効果音', cat_fx:'エフェクト', cat_acc:'アクセサリー', cat_bg:'背景', tryIt:'お試しプレイ', backShop:'◀ ショップにもどる', back:'もどる',
     equip:'装備', equipped:'装備中', preview:'試聴',
     tryKeys:'<kbd>←</kbd> <kbd>E</kbd> <kbd>I</kbd> 左クリック で左 ／ <kbd>→</kbd> <kbd>F</kbd> <kbd>J</kbd> 右クリック で右', tryTouch:'画面の左半分・右半分をタップして試そう',
@@ -886,7 +894,7 @@ const I18N = {
     again:'AGAIN', modeTitle:t=>`${t} mode`, retry:'Retry', toSongs:'Song select', toModes:'Mode select',
     share:'Share result', copied:'Result copied', copyFail:'Could not copy',
     shareText:(m,l,s)=>`PeshuPeshu Funky Slap [${m}] ${l} ${s}!`,
-    install:'Install', installed:'Added to your home screen!', toLand:'Landscape', toPort:'Portrait', fsOn:'Full screen', fsOff:'Exit full screen',
+    install:'Install', installed:'Added to your home screen!', toLand:'Landscape', toPort:'Portrait', fsOn:'Full screen', fsOff:'Exit full screen', fsShort:'Exit',
     customize:'Customize', cat_snd:'Sounds', cat_fx:'Effects', cat_acc:'Accessories', cat_bg:'Stages', tryIt:'Try it', backShop:'◀ Back to shop', back:'Back',
     equip:'Equip', equipped:'Equipped', preview:'Preview',
     tryKeys:'<kbd>←</kbd> <kbd>E</kbd> <kbd>I</kbd> left click = left · <kbd>→</kbd> <kbd>F</kbd> <kbd>J</kbd> right click = right', tryTouch:'Tap the left or right half to try it',
@@ -2616,14 +2624,14 @@ const fsEl = () => document.fullscreenElement || document.webkitFullscreenElemen
 const fsOK = () => !!(document.fullscreenEnabled || document.webkitFullscreenEnabled);
 const FS_ICON = {
   on:  '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9V3h6M15 3h6v6M21 15v6h-6M9 21H3v-6"/></svg>',
-  off: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3v6H3M21 9h-6V3M15 21v-6h6M3 15h6v6"/></svg>',
+  off: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.6" stroke-linecap="round"><path d="M4 4l16 16M20 4L4 20"/></svg>',
 };
 function applyFs(){
   document.documentElement.classList.toggle('fsmode', fsMode());
   applyOrient(); requestAnimationFrame(()=>requestAnimationFrame(drumLayout));
   const btn=$('#fsBtn'); btn.hidden = !fsOK() || (appMQ.matches && !fsEl());
   const on = !!fsEl(), label = t(on ? 'fsOff' : 'fsOn');
-  btn.innerHTML = FS_ICON[on ? 'off' : 'on']; btn.setAttribute('aria-label', label); btn.title = label;
+  btn.classList.toggle('on', on); btn.innerHTML = FS_ICON[on ? 'off' : 'on'] + (on ? `<span>${t('fsShort')}</span>` : ''); btn.setAttribute('aria-label', label); btn.title = label;
 }
 function toggleFs(){
   const d=document, el=d.documentElement;
