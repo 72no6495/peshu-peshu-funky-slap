@@ -5,7 +5,7 @@
 Slap to the groove! A browser slap game with three modes.
 
 - **Speed** – slap the falling spikes in order, faster and faster.
-- **Rhythm** – slap to the beat across 26 songs. Side A has 9; clear any 4 of them to open side B, 9 faster and more technical songs. The last song of sides A and B is hidden. Clear 4 side B songs for the **Bonus** list (5 odd-meter songs), then 3 of those for **詳細無名 / Nameless** (the 3 most chaotic songs).
+- **Rhythm** – slap to the beat across 26 songs. Side A has 9; clear any 4 of them to open side B, 9 faster and more technical songs. The last song of sides A and B is hidden. Clear 4 side B songs for the **Bonus** list (5 odd-meter songs), then 3 of those for **詳細不明 / Unknown** (the 3 most chaotic songs).
   Set **譜面の速さ / Note speed** (×0.3–×5.0) on the song list, or with ↑ / ↓ on a keyboard, even mid-song.
   Turn on **ドラム操作 / Drum style** on the song list for a drum layout: notes slide along a bar into a circle, tap the drum's centre for a right slap and anywhere else for a left slap.
 - **Memory** – watch the demo, remember it, slap it back.

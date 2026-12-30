@@ -824,10 +824,10 @@ const I18N = {
     hintL:'◀ 左をタップ', hintR:'右をタップ ▶', L:'左', R:'右', Lw:'左', Rw:'右', quit:'タイトルにもどる',
     rhythmMode:'リズムモード', pickSong:'曲をえらぶ', sync:'タイミング調整', syncHelp:'音が遅れて聞こえるなら＋',
     syncMinus:'譜面を早める', syncPlus:'譜面を遅らせる', demo:'お手本プレイ', drumMode:'ドラム操作', drumL:'左ペシュ', drumR:'右ペシュ', back:'もどる',
-    locked:b=>`${b?'B面の':''}1〜8曲目を全部クリアで解放`, sides:['A面','B面','ボーナス','詳細無名'], sideNeed:n=>`あと${n}曲`, sideLocked:(sd,n)=>`${['','A面','B面','ボーナス'][sd]}をあと${n}曲クリアすると「${['','B面','ボーナス','詳細無名'][sd]}」が遊べます`,
+    locked:b=>`${b?'B面の':''}1〜8曲目を全部クリアで解放`, sides:['A面','B面','ボーナス','詳細不明'], sideNeed:n=>`あと${n}曲`, sideLocked:(sd,n)=>`${['','A面','B面','ボーナス'][sd]}をあと${n}曲クリアすると「${['','B面','ボーナス','詳細不明'][sd]}」が遊べます`,
     speed:'譜面の速さ', speedHelp:'長押しで一気に変更', speedMinus:'譜面を遅くする', speedPlus:'譜面を速くする',
     unlockedSide:n=>` ／ 「${n}」が解放された！`, unlockedSideBig:n=>`${n}<br>解放!`, demoNow:'▶ お手本プレイ中',
-    songN:(n,b)=>`${['','B面 ','ボーナス ','詳細無名 '][b]}${n}曲目`, slaps:'ビンタ数', limit:s=>`猶予 ${s}秒`, timeUp:'時間切れ！',
+    songN:(n,b)=>`${['','B面 ','ボーナス ','詳細不明 '][b]}${n}曲目`, slaps:'ビンタ数', limit:s=>`猶予 ${s}秒`, timeUp:'時間切れ！',
     wrongSide:d=>`逆だ！ 正解は${d}`, lvReached:'到達レベル', finalLimit:'最終の猶予', sec:s=>`${s}秒`,
     wrong:'逆!', ko:(n,p)=>`「${n}」で力尽きた（${p}%地点）`,
     secret:(n,b)=>`……裏技発動！ ${b?'B面':''}9曲目「${n}」が解放された`, secretBig:b=>`裏技!<br>${b?'B面':''}9曲目解放`,
@@ -877,7 +877,7 @@ const I18N = {
       ['顔面スピードコア','スピードコア'],['千手観音ブラストビート','変拍子デスメタル'],['なめこオーバードライブ','ブラックMIDI・加速し続ける'],
       ['七つ数えて平手','シティポップ 7/4'],['五拍子タンゴ・デ・ペシュ','タンゴ 5/4'],['十二拍のオレ','フラメンコ・ブレリア 12拍'],
       ['ずれていくガムラン','ガムラン・ミニマル 10拍'],['割り切れない頬','マスロック・変拍子'],
-      ['無名・壱','詳細不明'],['無名・弐','詳細不明'],['無名・参','詳細不明']],
+      ['無名・壱','ジャンル不明'],['無名・弐','ジャンル不明'],['無名・参','ジャンル不明']],
   },
   en: {
     pageTitle:'PeshuPeshu Funky Slap', gameName:'PeshuPeshu Funky Slap',
@@ -890,10 +890,10 @@ const I18N = {
     hintL:'◀ Tap left', hintR:'Tap right ▶', L:'L', R:'R', Lw:'LEFT', Rw:'RIGHT', quit:'Back to title',
     rhythmMode:'Rhythm mode', pickSong:'Pick a song', sync:'Timing offset', syncHelp:'Use + if the music sounds late',
     syncMinus:'Notes earlier', syncPlus:'Notes later', demo:'Demo play', drumMode:'Drum style', drumL:'Left slap', drumR:'Right slap', back:'Back',
-    locked:b=>`Clear ${b?'side B ':''}songs 1–8 to unlock`, sides:['SIDE A','SIDE B','BONUS','NAMELESS'], sideNeed:n=>`${n} to go`, sideLocked:(sd,n)=>`Clear ${n} more ${['','side A','side B','bonus'][sd]} song${n>1?'s':''} to open ${['','side B','the bonus songs','Nameless'][sd]}`,
+    locked:b=>`Clear ${b?'side B ':''}songs 1–8 to unlock`, sides:['SIDE A','SIDE B','BONUS','UNKNOWN'], sideNeed:n=>`${n} to go`, sideLocked:(sd,n)=>`Clear ${n} more ${['','side A','side B','bonus'][sd]} song${n>1?'s':''} to open ${['','side B','the bonus songs','Unknown'][sd]}`,
     speed:'Note speed', speedHelp:'Hold to change quickly', speedMinus:'Slower notes', speedPlus:'Faster notes',
     unlockedSide:n=>` / ${n} unlocked!`, unlockedSideBig:n=>`${n}<br>UNLOCKED!`, demoNow:'▶ DEMO PLAY',
-    songN:(n,b)=>`${['Song ','B-','Bonus ','Nameless '][b]}${n}`, slaps:'SLAPS', limit:s=>`Limit ${s}s`, timeUp:'Time up!',
+    songN:(n,b)=>`${['Song ','B-','Bonus ','Unknown '][b]}${n}`, slaps:'SLAPS', limit:s=>`Limit ${s}s`, timeUp:'Time up!',
     wrongSide:d=>`Wrong side! It was ${d}`, lvReached:'Level reached', finalLimit:'Final limit', sec:s=>`${s}s`,
     wrong:'WRONG!', ko:(n,p)=>`Knocked out in "${n}" (${p}% through)`,
     secret:(n,b)=>`...Secret move! ${b?'Side B song':'Song'} 9 "${n}" unlocked`, secretBig:b=>`SECRET!<br>${b?'B-9':'SONG 9'} UNLOCKED`,
@@ -943,7 +943,7 @@ const I18N = {
       ['Speedcore to the Face','Speedcore'],['Thousand-Hand Blast Beat','Odd-meter death metal'],['Nameko Overdrive','Black MIDI · ever faster'],
       ['Count to Seven, Slap','City pop 7/4'],['Tango de Peshu in Five','Tango 5/4'],['Twelve-Count Olé','Flamenco bulerías, 12 beats'],
       ['Drifting Gamelan','Minimal gamelan, 10 pulses'],['Indivisible Cheek','Math rock, shifting meter'],
-      ['Nameless I','Details unknown'],['Nameless II','Details unknown'],['Nameless III','Details unknown']],
+      ['Nameless I','Genre unknown'],['Nameless II','Genre unknown'],['Nameless III','Genre unknown']],
   },
 };
 let LANG = 'ja';   // Japanese by default; the title-screen button switches to English (saved)
@@ -1280,7 +1280,7 @@ const SONGS=[
   // ---- nameless (23-25)
   {name:'無名・壱', bpm:150, free:true, style:'nameless1', showBpm:false, nameless:true, dmg:5},
   {name:'無名・弐', bpm:150, free:true, style:'nameless2', showBpm:false, nameless:true, dmg:5},
-  {name:'無名・参', bpm:150, free:true, style:'nameless3', showBpm:false, nameless:true, dmg:4.5},
+  {name:'無名・参', bpm:150, free:true, style:'nameless3', v:2, showBpm:false, nameless:true, dmg:4.5},
 ];
 // The four lists. need = clears wanted in the list before it; hidden = its last song is a secret one.
 const SIDES=[{from:0,n:9,hidden:true},{from:9,n:9,hidden:true,need:4},{from:18,n:5,need:4},{from:23,n:3,need:3}];
@@ -1806,6 +1806,7 @@ const B_INST={
   org:[[52,64,76],.5,(d,sr,f)=>{ for(let i=0;i<d.length;i++){ const t=i/sr; d[i]=(Math.sin(TAU*f*t)+.7*Math.sin(TAU*2*f*t)+.4*Math.sin(TAU*3*f*t)+.2*Math.sin(TAU*4*f*t))*Math.min(1,t/.004); } }],
   mel:[[57,69,81],1,(d,sr,f)=>{ const a=sawOsc(sr),b=sawOsc(sr,.5), lp=lpf(sr); for(let i=0;i<d.length;i++){ const t=i/sr, w=f*(1+.004*Math.sin(TAU*5*t)); d[i]=lp(a(w)-b(w),2100,.8)*Math.min(1,t/.035)*(1+.12*Math.sin(TAU*5*t)); } }],
   strg:[[60,72,84],1.2,(d,sr,f)=>{ const m=[.994,1,1.007], o=m.map((_,i)=>sawOsc(sr,i*.3)), lp=lpf(sr); for(let i=0;i<d.length;i++){ const t=i/sr, w=f*(1+.004*Math.sin(TAU*5.8*t)); let v=0; o.forEach((q,j)=>v+=q(w*m[j])); d[i]=lp(v,3600,.7)*Math.min(1,t/.03)*Math.exp(-t*.8); } }],
+  pad:[[48,60],5.6,(d,sr,f)=>{ const m=[.997,1,1.004,2.001], o=m.map((_,i)=>sawOsc(sr,i*.23)), lp=lpf(sr), N=d.length; for(let i=0;i<N;i++){ const t=i/sr; let v=0; o.forEach((q,j)=>v+=q(f*m[j])*(j===3?.4:1)); d[i]=lp(v,420+260*Math.sin(TAU*.13*t),.8)*Math.pow(Math.sin(Math.PI*i/N),.8); } }],
   gam:[[36,48,60,72,84],1.5,(d,sr,f)=>{ for(let i=0;i<d.length;i++){ const t=i/sr; d[i]=Math.sin(TAU*f*t)*Math.exp(-t*2.4)+.6*Math.sin(TAU*f*1.007*t)*Math.exp(-t*2.6)+.42*Math.sin(TAU*f*2.76*t)*Math.exp(-t*6)+.22*Math.sin(TAU*f*5.4*t)*Math.exp(-t*13)+(t<.008?wn()*.3:0); } }],
   chug:[[28,36],.2,(d,sr,f)=>{ const o=[1,1.005,1.5,2].map((_,i)=>sawOsc(sr,i*.3)), m=[1,1.005,1.5,2], a=lpf(sr), b=lpf(sr); for(let i=0;i<d.length;i++){ const t=i/sr; let v=0; o.forEach((q,j)=>v+=q(f*m[j])); d[i]=b(Math.tanh(7*a(v,700+1800*Math.exp(-t*50),1)*Math.exp(-t*13)),3400,.9)*Math.min(1,t/.001); } }],
   pow:[[28,40],1.3,(d,sr,f)=>{ const m=[1,1.006,1.498,2.003], o=m.map((_,i)=>sawOsc(sr,i*.3)), a=lpf(sr), b=lpf(sr); for(let i=0;i<d.length;i++){ const t=i/sr; let v=0; o.forEach((q,j)=>v+=q(f*m[j])); d[i]=b(Math.tanh(4*a(v,2600,.8)),3300,.9)*Math.min(1,t/.002)*Math.exp(-t*1.4); } }],
@@ -1829,6 +1830,12 @@ const B_DRUM={
   tek:[.12,(d,sr)=>{ const lp=lpf(sr); for(let i=0;i<d.length;i++){ const t=i/sr; d[i]=lp(wn(),2300,3)*Math.exp(-t*60)+.6*Math.sin(TAU*620*t)*Math.exp(-t*55); } }],
   cr:[1.5,(d,sr)=>{ let p=0; for(let i=0;i<d.length;i++){ const t=i/sr,n=wn(); d[i]=(n-p*.8)*Math.exp(-t*3.2); p=n; } }],
   nz:[.12,(d,sr)=>{ let v=0; for(let i=0;i<d.length;i++){ if(i%5===0) v=Math.random()<.5?-1:1; d[i]=v*Math.exp(-i/sr*38); } }],
+  // a dying speaker: crackle, a torn cone, clipped mains hum with drop-outs, feedback
+  crk:[.8,(d,sr)=>{ const lp=lpf(sr); let e=0; for(let i=0;i<d.length;i++){ const t=i/sr; if(Math.random()<.0022*(1-t)) e=wn()*(1+2*Math.random()); d[i]=Math.tanh(lp(e,2600,2.5)*2.5); e*=.86; } }],
+  rip:[.5,(d,sr)=>{ let h=0; for(let i=0;i<d.length;i++){ const t=i/sr; if(i%(6+(i>>11)%9)===0) h=wn(); d[i]=Math.tanh(3*h*(.6+.4*Math.sin(TAU*(70-40*t)*t)))*Math.exp(-t*5); } }],
+  brk:[2.1,(d,sr)=>{ const lp=lpf(sr); let h=0, gate=1; for(let i=0;i<d.length;i++){ const t=i/sr; if(i%700===0) gate=Math.random()<.2?.08:1; if(i%7===0) h=Math.round(Math.tanh(5*(Math.sin(TAU*55*t)+.8*Math.sin(TAU*82.7*t+3*Math.sin(TAU*13*t))+.9*wn()))*5)/5;
+    d[i]=lp(h,4200,.8)*gate*Math.min(1,t/.01,(2.1-t)/.15); } }],
+  fbk:[1.8,(d,sr)=>{ let ph=0; for(let i=0;i<d.length;i++){ const t=i/sr; ph+=(1150+90*Math.sin(TAU*3.1*t)+260*t)/sr; d[i]=Math.tanh(1.8*Math.sin(TAU*ph))*Math.sin(Math.PI*t/1.8); } }],
   pe:[.24,voxGen(520,1900,false,true)], shu:[.26,voxGen(330,1250,true,false)],
 };
 const STR={gtr:-.45, sham:-.38};            // string models ring slightly sharp: their period is short by this many samples; P() corrects it
@@ -1846,6 +1853,12 @@ function P(name,t,m,v=.3,dur=0,pan=0){      // play one side-B instrument
   if(dur && dur<buf.duration/rate){ g.gain.setValueAtTime(v,t+dur); g.gain.setTargetAtTime(0,t+dur,.012); s.stop(t+dur+.07); }
 }
 function warmB(){ for(const k in B_DRUM) mkBuf(k,...B_DRUM[k]); for(const k in B_INST) for(const b of B_INST[k][0]) mkBuf(k+b,B_INST[k][1],(d,sr)=>B_INST[k][2](d,sr,mtof(b))); }
+let warmQ=null;
+function warmIdle(){                         // one buffer at a time, only while the song list is showing
+  if(!AC||state!=='select') return;
+  if(!warmQ) warmQ=[...Object.keys(B_DRUM).map(k=>()=>mkBuf(k,...B_DRUM[k])), ...Object.keys(B_INST).flatMap(k=>B_INST[k][0].map(b=>()=>mkBuf(k+b,B_INST[k][1],(d,sr)=>B_INST[k][2](d,sr,mtof(b)))))];
+  const job=warmQ.shift(); if(job){ job(); setTimeout(warmIdle,30); }
+}
 const nt=s=>{ const m=s.match(/^([a-g])([#b]?)(\d)$/); return m?12*(+m[3]+1)+PC[m[1].toUpperCase()]+(m[2]==='#'?1:m[2]==='b'?-1:0):null; };
 const row=s=>s.trim().split(/\s+/).map(nt);  // "a4 . c5" -> [69,null,72]
 function rowLen(r,i){ let j=i+1; while(j<r.length && r[j]==null) j++; return j-i; }
@@ -2322,18 +2335,53 @@ function buildNameless2(level,song){
     if(i%4===3) T=shard(k,T,.066,pick([9,11,13]),pick(SHARDS),.95,i); i++; }
   T+=.25; tutti(k,T,49); return finishX(k,song,T);
 }
-// D3: both ideas together, false endings, and a last stretch that will not hold still
+// D3: starts as slow ambient, lets one sound after another in while the tempo swells and sags,
+// and ends as if the speaker were tearing itself apart. x = seconds since the start.
+const D3_TEMPO=[[0,.66],[9,.52],[17,.4],[23,.23],[27,.37],[33,.18],[37,.27],[42,.125],[46,.19],[51,.088],[55,.13],[59,.074],[62,.067],[65,.11],[68,.068],[73,.066],[75.5,.1],[78,.067],[92,.0655]];
+function d3Step(x){ let i=1; while(i<D3_TEMPO.length-1 && D3_TEMPO[i][0]<x) i++; const [a,u]=D3_TEMPO[i-1],[c,v]=D3_TEMPO[i], q=Math.max(0,Math.min(1,(x-a)/(c-a))); return u*Math.pow(v/u,q); }
 function buildNameless3(level,song){
-  const k=songKit(level,song), {R,pick}=k; nameless(k,2); let T=k.T0, i=0, prev=''; const END=T+58;
-  while(T<END){ const p=(T-k.T0)/58, z=i%7; let st; do st=pick(SHARDS); while(st===prev); prev=st;
-    if(z===2) T=twoSpeeds(k,T,1.14-.1*p,pick([9,10]),pick([8,11]),0,pick(['key','sham','gam']),pick(['pul','trem','gam']),36+i%9);
-    else if(z===5) T=twoSpeeds(k,T,1.25,9,9,R()<.5?.6:-.6,'chug','key',37+i%7);
-    else if(z===4){ let s=.058; for(let x=0;x<4;x++){ T=shard(k,T,s,pick([3,4,5]),SHARDS[(i+x*3)%SHARDS.length],1,i+x); s*=1.14; } }   // four styles in one breath, braking
-    else if(z===6&&i%14===13){ tutti(k,T,46+i%5); T+=.55; }                       // false ending
-    else { const s=pick([.054,.058,.061,.065])*(1.03-.05*p); T=shard(k,T,s,pick([9,11,13,14,17]),st,.97,i); }
+  warmB();                                   // everything plays here at some point: have it ready before the song starts
+  const k=songKit(level,song), {at,note,R,pick}=k; for(let q=0;q<4;q++) at(q*k.b,t=>P('gam',t,72+q*2,.12+.03*q));
+  const SC=[0,2,3,7,9,10,12,14,15,19,21,22,24], CELL=['x','xx.x','xxx.x','x.xx.xx','xx.xxx','xxxx.x','x.xxx.xx'];
+  const LEN=88, X=()=>T-k.T0; let T=k.T0, n=0, deg=4, cell='x', ci=0, pat='LR', pi=0, sw=false, prev='', i=0;
+  // background, laid out on the clock rather than on the steps
+  const ROOT=[36,41,34,39,37,42];
+  for(let x=0,j=0;x<70;x+=4.4,j++){ const r=ROOT[j%6]; [0,7,14,22].forEach((q,h)=>at(k.T0+x+h*.35,t=>P('pad',t,r+12+q,.13,0,(h-1.5)*.4))); at(k.T0+x,t=>P('gam',t,36+(r%5),.16)); }
+  for(let x=20;x<64;x+=Math.max(.5,1.7-x*.02)) at(k.T0+x,t=>P('sub8',t,33,.16+x*.004));                 // heartbeat
+  for(let x=30;x<LEN;x+=2.2-x*.017){ const v=.05+.3*Math.pow((x-30)/58,1.6), ps=(R()*2-1)*.7; at(k.T0+x,t=>P('crk',t,R()<.5?0:-5,v,0,ps)); }
+  for(let x=47;x<LEN;x+=3.1-x*.024){ const v=.05+.16*(x-47)/41, m=pick([-7,-3,0,2]); at(k.T0+x,t=>P('rip',t,m,v)); }
+  for(let x=58;x<LEN;x+=1.9){ const q=(x-58)/30, v=.05+.2*q; at(k.T0+x,t=>{ P('brk',t,-5,v); if(q>.35) P('brk',t,2,v*.8,0,-.5); if(q>.6) P('brk',t,-12,v*.9,0,.5); }); }
+  for(let x=66;x<LEN;x+=2.7){ const v=.02+.05*(x-66)/22, m=pick([-5,0,3]); at(k.T0+x,t=>P('fbk',t,m,v,0,x%2?.4:-.4)); }
+  // single steps: each newly arrived layer answers the bells
+  const hand=()=>{ if(pi%pat.length===0&&R()<.6){ pat=pick(STICK[pick(Object.keys(STICK))]); sw=R()<.5; pi=0; } const h=pat[pi++%pat.length]; return sw?(h==='L'?'R':'L'):h; };
+  const single=()=>{ const x=X(), u=d3Step(x), p=x/50; if(ci>=cell.length){ cell=CELL[Math.min(CELL.length-1,(R()*(1+p*8))|0)]; ci=0; }
+    const on=cell[ci++]==='x'; deg=Math.max(0,Math.min(SC.length-1,deg+pick([-3,-2,-1,1,2,3]))); const r=ROOT[Math.floor(x/4.4)%6], m=r+24+SC[deg], s=n%2?.45:-.45;
+    if(on){
+      // slow steps break up into pairs, triplets and quintuplets, more and more often
+      const room=Math.floor(u/.088), div=x<5?1:R()<Math.min(.85,.12+x*.019)?Math.min(room,pick([2,2,3,3,4,5])):1;
+      for(let q=0;q<Math.max(1,div);q++){ const tt=T+q*u/Math.max(1,div), mm=m+(q?SC[(deg+q*2)%SC.length]-SC[deg]:0);
+        at(tt,t=>{ P('gam',t,mm+12,.24,0,s); if(x<30) P('gam',t+.31,mm+12,.07,0,-s); if(x>13) P('key',t,mm,.2,.8,-s); if(x>25&&q%2) P('pul',t,mm+12,.09,.09,s); if(x>31) P('sham',t,mm,.2,.3); if(x>36) P(q%2?'tek':'dum',t,0,.32); if(x>41) P('trem',t,mm,.12,.12,-s); });
+        note(tt,hand()); } }
+    if(x>18&&n%3===1) at(T,t=>P(R()<.5?'pe':'shu',t,-7,.1+x*.003,0,-s));
+    if(x>28) at(T,t=>P('tik',t,-3,.16)); if(x>34&&n%4===0) at(T,t=>P('bk',t,-2,.42)); if(x>34&&n%4===2) at(T,t=>P('sn',t,-2,.26)); if(x>43&&n%8===0) at(T,t=>P('hoov',t,r+9,.13,u*5));
+    T+=u; n++; };
+  let nextTwo=29;
+  while(X()<LEN){ const x=X(), u=d3Step(x);
+    if(x>nextTwo){                           // the two hands drift apart: gently at first, later at full speed
+      const f=Math.min(1,(x-24)/40), len=1.9-.75*f, a=Math.round((3.4+4.6*f)*len), c=a+pick([1,2,-1]); nextTwo=x+9.5-5.5*f;
+      T=twoSpeeds(k,T,len,a,c,i%3===2?.6*(i%2?1:-1):0,pick(['gam','key','sham']),pick(['pul','gam','trem']),36+i%7); i++; continue; }
+    if(x<47){ single(); continue; }
+    let st; do st=pick(SHARDS); while(st===prev); prev=st; const q=(x-47)/41;
+    if(x>60&&i%5===4){ const sd=i, l=pick([3,4,5]); for(let z=0;z<4;z++) T=shard(k,T,Math.max(.066,u*(1.18-z*.09)),l,st,1,sd); }   // stutter
+    else T=shard(k,T,Math.max(.066,u*(R()<.3?1.12:1)),pick(q<.4?[7,9,11]:[9,11,13,15]),st,Math.min(1,.8+q*.3),i);
     i++; }
-  for(let x=0;x<5;x++) T=shard(k,T,.066-.0015*x,7,SHARDS[(x*2+1)%SHARDS.length],1,x);
-  T+=.6; tutti(k,T,47); return finishX(k,song,T,.7);
+  // finale: every sound at once on top of the torn speaker, faster until it gives out
+  const F=T; for(let x=0;x<7;x+=.95) at(F+x,t=>{ P('brk',t,-5,.18); P('brk',t,4,.15,0,-.6); P('brk',t,-14,.18,0,.6); P('rip',t,-4,.16); P('crk',t,0,.28); P('fbk',t,x>3?3:0,.06); });
+  for(let z=0;T<F+7;z++){ const a=T, s=Math.max(.0655,.07-.001*z), l=pick([11,13,14]); at(a,t=>{ P('pow',t,28+z%3,.2); P('hoov',t,45+z,.16); P('cr',t,-3,.2); });
+    for(let y=0;y<l;y++) at(a+y*s,t=>{ P('gab',t,-4+y%7,.17,s); if(y%3===0) P('rip',t,y-6,.12,s*2); }); T=shard(k,a,s,l,SHARDS[(z*4+1)%SHARDS.length],1,z); }
+  T+=.62; tutti(k,T,47);
+  at(T,t=>{ P('brk',t,-12,.24); P('brk',t,-19,.22); P('fbk',t,-9,.07); P('crk',t,-8,.4); P('crk',t+.7,-10,.28); P('crk',t+1.3,-12,.16); P('pad',t,36,.2); });   // it dies crackling
+  return finishX(k,song,T,.5);
 }
 const BUILDERS={seven:buildSeven, tango:buildTango, buleria:buildBuleria, phase:buildPhase, math:buildMath, nameless1:buildNameless1, nameless2:buildNameless2, nameless3:buildNameless3, reggae:buildReggae, disco:buildDisco, surf:buildSurf, euro:buildEuro, dnb:buildDnb, balkan:buildBalkan, tsugaru:buildTsugaru, chip:buildChip, juke:buildJuke, speedcore:buildSpeedcore, metal:buildMetal, blackmidi:buildBlackMidi, bossa:buildBossa, funk:buildFunk, psy:buildPsy, poly:buildPoly};
 function buildSong(level){
@@ -2460,7 +2508,7 @@ function showSongSel(){
     <span class="nm"><b>${songName(i)}</b><small>${songGenre(i)}${s.showBpm===false?'':' ♩='+s.bpm}</small></span>
     <span class="df"><em>${diffName(i)}</em><small>${cleared[i]?'<i class="clr">CLEAR</i> ':''}BEST ${songBest[i]}</small></span></button>`; }).join('');
   $('#songList').querySelectorAll('.song[data-i]').forEach(b=>b.onclick=()=>{ initAudio(); sfx.pick(); startRhythm(+b.dataset.i); });
-  $('#songsel').hidden=false;
+  $('#songsel').hidden=false; setTimeout(warmIdle,300);
   setTimeout(()=>$('#songList .song')?.focus({preventScroll:true}),50);
 }
 /* note speed: a multiplier on how fast marks travel; timing and scoring stay the same */
