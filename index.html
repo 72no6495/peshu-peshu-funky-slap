@@ -1400,7 +1400,7 @@ function buildBreak(level, song){
   const PAT=['K.K.S..S.SKKS..S','K.K.S..S.SK.S.K.','K...S..KK.K.S...','K.S.K.S.KKS.K.SS','K..K..S.K.KS..S.','KK..S.K..KS.S..S'];
   const roots=[38,34,41,36];
   const flip=d=>d==='L'?'R':'L';
-  const note=(t,d)=>raw.push({t,dir:d});
+  const note=(t,d,w)=>raw.push({t,dir:d,w});   // w = priority when a run has to be thinned out
   for(let bar=0;bar<BARS;bar++){
     const T=bodyStart+bar*4*b, root=roots[(bar>>1)%4], hi=[root+24,root+27,root+31];
     if(bar%2===0) at(T,x=>reese(x,root+12,8*b));
@@ -1408,9 +1408,9 @@ function buildBreak(level, song){
       for(let q=0;q<4;q++){ const tt=T+q*b; at(tt,x=>noiseBurst(x,b*0.9,0.7)); at(tt,x=>stabLow(x,root,0.2)); note(tt, q%2?'R':'L'); }
       for(let i=0;i<8;i++) if(R()<.5){ const tt=T+i*b/2+b/4; at(tt,x=>glitch(x)); }
       if(bar===11){                          // rising bleep run into the drop
-        for(let i=0;i<16;i++){ const tt=T+2*b+i*(b/8), m=60+i*2; at(tt,x=>bleep(x,m,0.04,1)); }
+        for(let i=0;i<16;i++){ const tt=T+2*b+i*(b/8), m=60+i*2, v=i%4?.8:1.7; at(tt,x=>bleep(x,m,0.04,v)); }
         for(let i=0;i<8;i++){ const tt=T+i*s16*2, v=0.15+i*0.06; at(tt,x=>hat(x,v)); }
-        for(let i=0;i<6;i++) note(T+2*b+i*(b/3), i%2?'R':'L');
+        for(let i=0;i<4;i++) note(T+2*b+i*(b/2), i%2?'R':'L');   // on every fourth bleep of the run
       }
       continue;
     }
@@ -1428,13 +1428,12 @@ function buildBreak(level, song){
       const t0=T+12*s16, kind=R();
       for(let i=0;i<4;i++){ const v=t0+i*s16; at(v,x=>hat(x,.25)); }
       if(kind<.4){                           // accelerating bleep arpeggio
-        let tt=t0, step=b/4, k=0; while(tt<T+4*b-0.01){ const v=tt, m=hi[k%3]+12*(k>>2); at(v,x=>bleep(x,m,0.04)); tt+=step; step=Math.max(b/12,step*0.8); k++; }
-        for(let i=0;i<3;i++) note(t0+i*(b/3), i%2?'L':'R');
+        let tt=t0, step=b/4, k=0; while(tt<T+4*b-0.01){ const v=tt, m=hi[k%3]+12*(k>>2), hit=k===0||k===2||k===5, vol=hit?1.7:.8; at(v,x=>bleep(x,m,0.04,vol)); if(hit) note(v, k===2?'L':'R', 5); tt+=step; step=Math.max(b/12,step*0.8); k++; }
       } else if(kind<.75){                   // stab stutter
         for(let i=0;i<8;i++){ const v=t0+i*(b/8); at(v,x=>stabLow(x,root,0.06)); }
         note(t0,'L'); note(t0+b/2,'L'); note(t0+3*b/4,'R');
       } else {                               // noise blast
-        at(t0,x=>noiseBurst(x,b,0.9)); const d=R()<.5?'L':'R'; note(t0,d); note(t0+b/2,flip(d));
+        at(t0,x=>noiseBurst(x,b,0.9)); const d=R()<.5?'L':'R'; at(t0+b/2,x=>stabHi(x,hi)); note(t0,d); note(t0+b/2,flip(d));
       }
     }
   }
@@ -1443,8 +1442,11 @@ function buildBreak(level, song){
   note(endT,'R');
   ev.sort((a,c)=>a.t-c.t);
   raw.sort((a,c)=>a.t-c.t);
-  const notes=[]; let lastT=-1;
-  for(const n of raw){ if(n.t-lastT<0.095) continue; notes.push({t:n.t,dir:n.dir,hit:false,el:null}); lastT=n.t; }
+  // 16ths are too close to chart them all: keep the strong beats first, then whatever fits between them
+  const weight=n=>{ if(n.w) return n.w; const g=Math.round((n.t-bodyStart)/s16); return g%4===0?4:g%2===0?3:1; };
+  const kept=[];
+  for(const n of raw.slice().sort((a,c)=>weight(c)-weight(a)||a.t-c.t)) if(!kept.some(k=>Math.abs(k.t-n.t)<0.095)) kept.push(n);
+  const notes=kept.sort((a,c)=>a.t-c.t).map(n=>({t:n.t,dir:n.dir,hit:false,el:null}));
   return {ev, notes, name:song.name, bpm:song.bpm, b, endT};
 }
 
