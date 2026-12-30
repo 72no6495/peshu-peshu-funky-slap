@@ -585,8 +585,8 @@ html[lang="en"] .kicker{letter-spacing:.35em}
 .drumui{position:absolute;inset:0;pointer-events:none}   /* no z-index: its parts layer around the character */
 .stage.drum{--dx:calc(20*var(--u));--by:20%}
 .stage.land.drum{--dx:calc(24*var(--u));--by:26%}
-.stage.land.drum .combo{top:40%}
-.stage.land.drum .phase{top:47%}
+.stage.land.drum .combo{top:49%}
+.stage.land.drum .phase{top:59%}
 .stage.land.drum .dpad{top:52%}
 .dbar{position:absolute;z-index:1;left:0;right:0;top:calc(var(--by) - 10*var(--u));height:calc(20*var(--u));
   background:linear-gradient(rgba(15,11,25,.5),rgba(15,11,25,.72));border-block:calc(.5*var(--u)) solid var(--line);
@@ -619,6 +619,11 @@ html[lang="en"] .kicker{letter-spacing:.35em}
 .stage.drum .combo{top:36%}
 .stage.drum .phase{bottom:auto;top:43%}
 .stage.drum .hint{display:none}
+/* landscape: a big drum rising from the bottom edge, so both thumbs reach the right-slap circle */
+.stage.land.drum .dpad{top:35%;bottom:0;left:0;right:0;border-width:calc(.6*var(--u)) 0 0;border-radius:0;overflow:hidden}
+.stage.land.drum .dhead{top:4%;width:auto;height:150%;max-height:none;translate:-50% 0;font-size:calc(6*var(--u))}
+.stage.land.drum .dhead>span{translate:0 calc(-8*var(--u))}
+.stage.land.drum .dpad>span{top:50%;font-size:calc(5*var(--u))}
 
 
 /* ---------- full screen / installed app: the stage fills the whole screen ---------- */
