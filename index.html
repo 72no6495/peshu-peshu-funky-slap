@@ -1428,7 +1428,7 @@ function buildBreak(level, song){
       const t0=T+12*s16, kind=R();
       for(let i=0;i<4;i++){ const v=t0+i*s16; at(v,x=>hat(x,.25)); }
       if(kind<.4){                           // accelerating bleep arpeggio
-        let tt=t0, step=b/4, k=0; while(tt<T+4*b-0.01){ const v=tt, m=hi[k%3]+12*(k>>2), hit=k===0||k===2||k===5, vol=hit?1.7:.8; at(v,x=>bleep(x,m,0.04,vol)); if(hit) note(v, k===2?'L':'R', 5); tt+=step; step=Math.max(b/12,step*0.8); k++; }
+        let tt=t0, step=b/4, k=0; while(tt<T+4*b-0.01){ const v=tt, m=hi[k%3]+12*(k>>2), hit=k===0||k===2, vol=hit?1.7:.8; at(v,x=>bleep(x,m,0.04,vol)); if(hit) note(v, k===2?'L':'R', 5); tt+=step; step=Math.max(b/12,step*0.8); k++; }
       } else if(kind<.75){                   // stab stutter
         for(let i=0;i<8;i++){ const v=t0+i*(b/8); at(v,x=>stabLow(x,root,0.06)); }
         note(t0,'L'); note(t0+b/2,'L'); note(t0+3*b/4,'R');
