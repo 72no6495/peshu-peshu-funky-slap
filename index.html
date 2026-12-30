@@ -582,24 +582,28 @@ html[lang="en"] .kicker{letter-spacing:.35em}
 @media (prefers-reduced-motion:reduce){.bgx,.bgx *{animation:none!important;transition:none!important}}
 
 /* ---------- rhythm: drum style (horizontal bar on top, drum pad below) ---------- */
-.drumui{position:absolute;inset:0;z-index:4;pointer-events:none}
+.drumui{position:absolute;inset:0;pointer-events:none}   /* no z-index: its parts layer around the character */
 .stage.drum{--dx:calc(20*var(--u));--by:20%}
-.dbar{position:absolute;left:0;right:0;top:calc(var(--by) - 9*var(--u));height:calc(18*var(--u));
+.stage.land.drum{--dx:calc(24*var(--u));--by:26%}
+.stage.land.drum .combo{top:40%}
+.stage.land.drum .phase{top:47%}
+.stage.land.drum .dpad{top:52%}
+.dbar{position:absolute;z-index:1;left:0;right:0;top:calc(var(--by) - 10*var(--u));height:calc(20*var(--u));
   background:linear-gradient(rgba(15,11,25,.5),rgba(15,11,25,.72));border-block:calc(.5*var(--u)) solid var(--line);
   box-shadow:inset 0 calc(4*var(--u)) calc(6*var(--u)) calc(-4*var(--u)) rgba(255,255,255,.06)}
 .dbar::after{content:"";position:absolute;left:var(--dx);right:0;top:50%;height:calc(.4*var(--u));background:rgba(255,255,255,.08)}
-.dcirc{position:absolute;left:var(--dx);top:var(--by);width:calc(15*var(--u));aspect-ratio:1;translate:-50% -50%;border-radius:50%;z-index:1;
+.dcirc{position:absolute;left:var(--dx);top:var(--by);width:calc(18*var(--u));aspect-ratio:1;translate:-50% -50%;border-radius:50%;z-index:3;
   border:calc(.8*var(--u)) solid var(--ink);box-shadow:0 0 0 calc(1.2*var(--u)) rgba(255,255,255,.12),0 0 calc(3*var(--u)) rgba(255,255,255,.25)}
 .dcirc.hit{animation:dcirc .16s ease-out}
 @keyframes dcirc{0%{scale:1.14}100%{scale:1}}
-.dnote{position:absolute;left:0;top:var(--by);width:calc(11.5*var(--u));aspect-ratio:1;translate:-50% -50%;border-radius:50%;z-index:2;
+.dnote{position:absolute;left:0;top:var(--by);width:calc(11.5*var(--u));aspect-ratio:1;translate:-50% -50%;border-radius:50%;z-index:4;
   display:grid;place-items:center;font:calc(4*var(--u))/1 var(--f-display);color:var(--bg);
   border:calc(.7*var(--u)) solid #fff;box-shadow:0 0 0 calc(.6*var(--u)) rgba(15,11,25,.75)}
 .dnote.R{background:radial-gradient(circle at 40% 35%,#ffb3cf,var(--right) 60%)}
 .dnote.L{background:radial-gradient(circle at 40% 35%,#b9f2ff,var(--left) 60%);width:calc(13*var(--u))}
 .dnote.gone{animation:dgone .2s ease-out forwards}
 @keyframes dgone{to{scale:1.6;opacity:0}}
-.dpad{position:absolute;left:4%;right:4%;top:47%;bottom:3%;border-radius:calc(5*var(--u));
+.dpad{position:absolute;z-index:3;left:4%;right:4%;top:47%;bottom:3%;border-radius:calc(5*var(--u));
   background:linear-gradient(rgba(58,216,255,.07),rgba(58,216,255,.15));border:calc(.6*var(--u)) solid rgba(58,216,255,.45)}
 .dpad>span{position:absolute;top:calc(3*var(--u));font-size:calc(3.2*var(--u));letter-spacing:.1em;color:var(--left);opacity:.8}
 .dpad>span.a{left:calc(4*var(--u))} .dpad>span.b{right:calc(4*var(--u))}
@@ -611,11 +615,17 @@ html[lang="en"] .kicker{letter-spacing:.35em}
 .dhead.hit{animation:dpadR .18s ease-out}
 @keyframes dpadL{0%{background-color:rgba(58,216,255,.18);border-color:var(--left)}}
 @keyframes dpadR{0%{scale:.97;background-color:rgba(255,77,141,.22);border-color:var(--right)}}
-.dpop{position:absolute;inset:0;pointer-events:none;z-index:3}
+.dpop{position:absolute;inset:0;pointer-events:none;z-index:5}
 .stage.drum .combo{top:36%}
 .stage.drum .phase{bottom:auto;top:43%}
 .stage.drum .hint{display:none}
 
+
+/* ---------- full screen / installed app: the stage fills the whole screen ---------- */
+html.fsmode .shell{padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px)}
+html.fsmode .stage,html.fsmode .stage.land{width:100%;height:100%;max-width:none;aspect-ratio:auto;border-radius:0;box-shadow:none}
+html.fsmode .charwrap{top:calc(37.5% - 29.5*var(--u))}   /* keep the face on the judging line whatever the screen's shape */
+html.fsmode .orientbtn{display:none}
 </style>
 
 </head>
@@ -1945,7 +1955,7 @@ function judge(n,k){
   n.hit=true; RM.cnt[k]++;
   if(n.el){ if(k==='M'){ n.el.remove(); } else { n.el.classList.add('gone'); const e=n.el; setTimeout(()=>e.remove(),220); } n.el=null; }
   const [txt,col,pts]=JTEXT[k];
-  if(RM.drum) popText(txt, 'var(--dx)', 'calc(var(--by) + 14*var(--u))', col, $('#dPop'));
+  if(RM.drum) popText(txt, 'var(--dx)', 'calc(var(--by) + 15*var(--u))', col, $('#dPop'));
   else popText(txt, LANE_X[n.dir], FACE_Y+11, col);
   if(k==='M'){ RM.combo=0; RM.life-=9; flash(true); }
   else { RM.combo++; RM.maxCombo=Math.max(RM.maxCombo,RM.combo); RM.total+=pts*(1+Math.min(RM.combo,100)/50|0); checkBest(RM.total); RM.life=Math.min(100,RM.life+(k==='P'?2:1)); if(!RM.drum) frameFlash(n.dir); }
@@ -1968,7 +1978,7 @@ function rhythmInput(dir){
     hitAnim(dir,k==='P'); slapSound(dir,k==='P'?1.15:1); judge(bestN,k);
   } else {
     hitAnim(dir); slapSound(dir,.8);
-    if(other){ RM.combo=0; RM.life-=4; hud.comboN.textContent=0; setGauge(RM.life/100); if(RM.drum) popText(t('wrong'), 'var(--dx)', 'calc(var(--by) + 14*var(--u))', 'var(--bad)', $('#dPop')); else popText(t('wrong'), LANE_X[dir], FACE_Y+11, 'var(--bad)'); sfx.bad(); if(RM.life<=0) rhythmFail(); }
+    if(other){ RM.combo=0; RM.life-=4; hud.comboN.textContent=0; setGauge(RM.life/100); if(RM.drum) popText(t('wrong'), 'var(--dx)', 'calc(var(--by) + 15*var(--u))', 'var(--bad)', $('#dPop')); else popText(t('wrong'), LANE_X[dir], FACE_Y+11, 'var(--bad)'); sfx.bad(); if(RM.life<=0) rhythmFail(); }
   }
 }
 function rhythmFail(){
@@ -2155,11 +2165,11 @@ function drumLayout(){
   const tx=cr.left+cr.width/2-sr.left, ty=cr.top+cr.height/2-sr.top;
   // the face in stage pixels, from the untransformed layout box of the character
   const fxp=charwrap.offsetLeft+charwrap.offsetWidth*0.514, fyp=charwrap.offsetTop+charwrap.offsetHeight*0.205;
-  const sc=(cr.width*0.86)/(charwrap.offsetWidth*0.175);
+  const sc=(cr.width*0.68)/(charwrap.offsetWidth*0.175);   // head ≈ 2/3 of the ring, so the face shows inside it
   charwrap.style.transformOrigin=`${fxp-charwrap.offsetLeft}px ${fyp-charwrap.offsetTop}px`;
   for(const el of [fx, fxBack]) el.style.transformOrigin=`${fxp}px ${fyp}px`;
   for(const el of [charwrap, fx, fxBack]){ el.style.translate=`${tx-fxp}px ${ty-fyp}px`; el.style.scale=sc.toFixed(3); }
-  const u=sr.height/177.78;
+  const u=cr.width/18;
   RM.dcx=tx; RM.du=u; RM.dW=sr.width;
 }
 window.addEventListener('resize', ()=>requestAnimationFrame(drumLayout));
@@ -2211,7 +2221,9 @@ document.querySelectorAll('[data-best]').forEach(el=>watch(el, ()=>fitByDigits(e
    Phone/tablet: follows how the device is held. */
 let orientPref = null;
 const landMQ = matchMedia('(orientation: landscape)');
-function isLand(){ return touchUI() ? landMQ.matches : orientPref !== 'port'; }
+const appMQ = matchMedia('(display-mode: fullscreen), (display-mode: standalone)');
+const fsMode = () => !!(document.fullscreenElement || document.webkitFullscreenElement) || appMQ.matches;
+function isLand(){ return (touchUI() || fsMode()) ? innerWidth > innerHeight : orientPref !== 'port'; }
 function applyOrient(){
   const land = isLand(), btn = $('#orientBtn');
   stage.classList.toggle('land', land);
@@ -2219,7 +2231,7 @@ function applyOrient(){
   btn.innerHTML = land ? `<i></i><span>${t('toPort')}</span>` : `<i class="l"></i><span>${t('toLand')}</span>`;
 }
 landMQ.addEventListener ? landMQ.addEventListener('change', applyOrient) : landMQ.addListener(applyOrient);
-window.addEventListener('resize', ()=>{ if(touchUI()) applyOrient(); });
+window.addEventListener('resize', ()=>{ if(touchUI() || fsMode()) applyOrient(); });
 /* ---------- full screen (hidden where the browser can't do it, e.g. iPhone Safari) ---------- */
 const fsEl = () => document.fullscreenElement || document.webkitFullscreenElement;
 const fsOK = () => !!(document.fullscreenEnabled || document.webkitFullscreenEnabled);
@@ -2228,7 +2240,9 @@ const FS_ICON = {
   off: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3v6H3M21 9h-6V3M15 21v-6h6M3 15h6v6"/></svg>',
 };
 function applyFs(){
-  const btn=$('#fsBtn'); btn.hidden = !fsOK();
+  document.documentElement.classList.toggle('fsmode', fsMode());
+  applyOrient(); requestAnimationFrame(()=>requestAnimationFrame(drumLayout));
+  const btn=$('#fsBtn'); btn.hidden = !fsOK() || (appMQ.matches && !fsEl());
   const on = !!fsEl(), label = t(on ? 'fsOff' : 'fsOn');
   btn.innerHTML = FS_ICON[on ? 'off' : 'on']; btn.setAttribute('aria-label', label); btn.title = label;
 }
@@ -2253,6 +2267,7 @@ if('serviceWorker' in navigator && (location.protocol==='https:' || location.hos
 
 $('#fsBtn').addEventListener('click', ()=>{ sfx.pick(); toggleFs(); });
 ['fullscreenchange','webkitfullscreenchange'].forEach(ev=>document.addEventListener(ev, applyFs));
+appMQ.addEventListener ? appMQ.addEventListener('change', applyFs) : appMQ.addListener(applyFs);
 
 $('#orientBtn').addEventListener('click', ()=>{ sfx.pick(); orientPref = isLand() ? 'port' : 'land'; store.set('peshu-orient', orientPref); applyOrient(); });
 
