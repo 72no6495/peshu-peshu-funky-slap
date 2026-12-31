@@ -1083,10 +1083,10 @@ function resetOut(){
   buildOut();
 }
 // cap simultaneous synth voices so dense songs can't overload the audio thread
-let voices=[];
+let voices=[], voiceMin=0;     // voiceMin lifts the voice limit while a song is being recorded
 function voiceOK(t,dur,max=12){
   const now=AC.currentTime; voices=voices.filter(e=>e>now);
-  if(voices.length>=max) return false; voices.push(t+dur); return true;
+  if(voices.length>=Math.max(max,voiceMin)) return false; voices.push(t+dur); return true;
 }
 const bq=(type,f,Q)=>{const b=AC.createBiquadFilter(); b.type=type; b.frequency.value=f; if(Q!=null) b.Q.value=Q; return b;};
 function noiseSrc(t,dur){const s=AC.createBufferSource(); s.buffer=NOISE; s.start(t, Math.random()*Math.max(0,NOISE.duration-dur-0.05), dur); return s;}
@@ -1278,7 +1278,7 @@ const SONGS=[
   {name:'ずれていくガムラン', bpm:158, style:'phase'},
   {name:'割り切れない頬', bpm:152, style:'math'},
   // ---- nameless (23-25)
-  {name:'無名・壱', bpm:150, free:true, style:'nameless1', v:2, showBpm:false, nameless:true, dmg:5},
+  {name:'無名・壱', bpm:100, free:true, style:'nameless1', v:3, tape:true, showBpm:false, nameless:true, dmg:5},
   {name:'無名・弐', bpm:150, free:true, style:'nameless2', showBpm:false, nameless:true, dmg:5},
   {name:'無名・参', bpm:150, free:true, style:'nameless3', v:2, showBpm:false, nameless:true, dmg:4.5},
 ];
@@ -1836,10 +1836,6 @@ const B_DRUM={
   brk:[2.1,(d,sr)=>{ const lp=lpf(sr); let h=0, gate=1; for(let i=0;i<d.length;i++){ const t=i/sr; if(i%700===0) gate=Math.random()<.2?.08:1; if(i%7===0) h=Math.round(Math.tanh(5*(Math.sin(TAU*55*t)+.8*Math.sin(TAU*82.7*t+3*Math.sin(TAU*13*t))+.9*wn()))*5)/5;
     d[i]=lp(h,4200,.8)*gate*Math.min(1,t/.01,(2.1-t)/.15); } }],
   fbk:[1.8,(d,sr)=>{ let ph=0; for(let i=0;i<d.length;i++){ const t=i/sr; ph+=(1150+90*Math.sin(TAU*3.1*t)+260*t)/sr; d[i]=Math.tanh(1.8*Math.sin(TAU*ph))*Math.sin(Math.PI*t/1.8); } }],
-  // toys: rubber squeaker, spring, slide whistle
-  squk:[.16,(d,sr)=>{ let ph=0; for(let i=0;i<d.length;i++){ const t=i/sr, q=t/.16; ph+=(900+900*Math.sin(Math.PI*Math.min(1,q*1.3))+60*Math.sin(TAU*70*t))/sr; d[i]=(Math.tanh(2*Math.sin(TAU*ph))+.12*wn())*Math.sin(Math.PI*q); } }],
-  boing:[.42,(d,sr)=>{ let ph=0; for(let i=0;i<d.length;i++){ const t=i/sr; ph+=(190+260*t+110*Math.sin(TAU*(17-14*t)*t)*Math.exp(-t*4))/sr; d[i]=(Math.sin(TAU*ph)+.5*Math.sin(TAU*2.01*ph)+.3*Math.sin(TAU*3.02*ph))*Math.min(1,t/.003)*Math.exp(-t*7); } }],
-  whis:[.42,(d,sr)=>{ let ph=0; const lp=lpf(sr); for(let i=0;i<d.length;i++){ const t=i/sr, q=t/.42; ph+=(620+1100*q*q+18*Math.sin(TAU*7*t))/sr; d[i]=(Math.sin(TAU*ph)+.15*lp(wn(),2500,1))*Math.min(1,t/.02)*Math.min(1,(1-q)*8); } }],
   pe:[.24,voxGen(520,1900,false,true)], shu:[.26,voxGen(330,1250,true,false)],
 };
 const STR={gtr:-.45, sham:-.38};            // string models ring slightly sharp: their period is short by this many samples; P() corrects it
@@ -2319,49 +2315,76 @@ function finishX(k,song,endT,fill=0){   // fill = share of notes too fast for on
 }
 const nameless=(k,i)=>{ const {at}=k; for(let q=0;q<4;q++) at(q*k.b,t=>{ P('gam',t,36+q*(i+1),.4); P('nz',t,-12,.12); }); };
 const tutti=(k,T,r)=>{ k.at(T,t=>{ P('cr',t,0,.3); P('gab',t,-5,.6); P('gam',t,36,.5); P('pow',t,28,.3); [0,1,6,11,13,18,23].forEach(m=>P('key',t,r+m,.17)); P('hoov',t,45,.14); P('shu',t,-4,.4); }); k.note(T); };
-// D1: relentlessly cheerful and completely broken. One sunny tune in a major key keeps coming back in a new
-// toy costume - reversed, skipping, in two keys at once, bending out of tune, speeding up or tripping over.
-const HOOK=[0,4,7,4,9,7,4,null,5,9,12,9,7,5,4,2,0,4,7,12,11,7,9,null,12,11,9,7,5,4,2,null];
-const COSTUME=['box','circus','kawaii','uke','choir','march','polka','toys'];
-function sunny(k,T,s,n,style,key,mode,off,bend){
-  const {at,note,R,pick}=k, ps=STICK[pick(Object.keys(STICK))], pat=pick(ps), sw=R()<.5, TRI=[[0,4,7],[5,9,12],[7,11,14],[0,4,9]]; let tt=T, i=0;
-  for(let x=0;x<n;x++){
-    const st=Math.max(.056,s*Math.pow(bend,x)), h=mode==='rev'?HOOK[(off+n-1-x)%32]:mode==='skip'?HOOK[(off+x%3)%32]:HOOK[(off+x)%32];
-    const acc=x===0||(x%4===0&&n-x>2), ch=TRI[((off+x)>>3)%4], odd=(x>>2)%2, det=mode==='melt'?x*x*.018:0, m=72+key+(h==null?ch[x%3]:h)+det, w=x%2?.4:-.4, u=tt;
-    at(u,t=>{
-      if(style==='box'){ P('gam',t,m+12,.26,.5,w); P('gam',t,m+24,.06,.3,-w); if(acc) ch.forEach(q=>P('key',t,60+key+q,.13)); }
-      else if(style==='circus'){ P('brass',t,m,.17,st*.85,w); if(acc){ P('tuba',t,36+key%7+(odd?7:0),.42); P('bk',t,0,.36); } else if(x%4===2){ ch.forEach(q=>P('brass',t,60+key+q,.06,st)); P('sn',t,3,.24); } }
-      else if(style==='kawaii'){ P('pul',t,m+12,.13,st*.8,w); P('ld',t,m,.1,st); if(acc){ P('bk',t,2,.42); ch.forEach(q=>P('stab',t,60+key+q,.09,st*2)); } else if(x%4===2) P('clap',t,3,.32); }
-      else if(style==='uke'){ if(x%2===0) ch.forEach((q,j)=>P('gtr',t+j*.007,72+key+q,.14,st*1.6,-.2)); P('flute',t,m+12,.13,st*1.3,.2); P(acc?'dum':'clap',t,acc?3:6,acc?.4:.16); }
-      else if(style==='choir'){ P(x%2?'shu':'pe',t,((h==null?0:h)+key)%12+det,.34,0,w); if(acc){ P('org',t,60+key+ch[0],.1,st*3); P('org',t,60+key+ch[1],.1,st*3); P('bk',t,2,.36); } }
-      else if(style==='march'){ P('flute',t,m+12,.2,st*.95); P('sn',t,acc?0:5,acc?.34:.14); if(acc) P('tuba',t,36+key%7,.36); }
-      else if(style==='polka'){ P('mel',t,m,.17,st*.9,w); if(acc) P('tuba',t,36+key%7+(odd?7:0),.42); else P('tek',t,3,.22); if(x%4===2) ch.forEach(q=>P('mel',t,60+key+q,.06,st)); }
-      else { P(pick2(x),t,((h==null?7:h)+key)%12-3,.3,0,w); if(acc) P('bk',t,4,.36); P('gam',t,m,.14,.2); }
-      if(mode==='clash') P('gam',t,m+(style==='box'?6:13),.17,.25,-w);              // the same tune in the wrong key, on top
-    });
-    if(h!=null||x%8!==7||R()<.4){ let d=pat[i++%pat.length]; if(sw) d=d==='L'?'R':'L'; note(u,d); }
-    tt+=st;
-  }
-  return tt;
+// D1: song A1 ("夜明けのペシュ") plays as normal, then behaves like a program with a bug: it skips, repeats, runs
+// backwards, drifts out of key, fills with noise and gets faster until it falls apart.
+// A1 is really recorded into a buffer first, and that recording is what gets cut to pieces.
+const TAPE_BARS=8;
+let tapeJob=null;
+function loadTape(){
+  if(BUF.tape) return Promise.resolve();
+  return tapeJob ||= (async()=>{
+    const src=buildSong(1), keep=voices; voices=[]; voiceMin=99;
+    let job; try{ job=renderTo(src.b*4*(TAPE_BARS+1)+.1, t0=>src.ev.forEach(e=>{ if(e.t<src.b*4*(TAPE_BARS+1)-.01) e.f(t0+e.t); })); } finally { voices=keep; voiceMin=0; }
+    const d=(await job).getChannelData(0), n=d.length, sr=AC.sampleRate;
+    const mk=f=>{ const b=AC.createBuffer(1,n,sr), o=b.getChannelData(0); for(let i=0;i<n;i++) o[i]=f(i); return b; };
+    BUF.tapeRev=mk(i=>d[n-1-i]); BUF.tapeCrush=mk(i=>Math.round(Math.tanh(d[i-i%14]*4)*4)/4*.5); BUF.tape=mk(i=>d[i]);
+  })().catch(()=>{ tapeJob=null; });
 }
-const pick2=x=>['squk','boing','squk','ka','squk','whis','boing'][x%7];
-const tada=(k,T,key,big1)=>{ k.at(T,t=>{ P('cr',t,2,.2); P('bk',t,0,.5); P('tuba',t,36+key%7,.4); [0,4,7,12,16,19,24].forEach((q,i)=>{ P('brass',t,60+key+q,.07,.35); P('gam',t+i*.02,72+key+q,.13); }); if(big1) P('whis',t+.12,-3,.22); }); k.note(T); };
+// play a piece of the recording: pos/len in seconds of the original, rate = tape speed (and pitch)
+function tape(t,pos,len,o={}){
+  const {v=1,rate=1,rev=false,crush=false,pan=0,loop=0}=o, buf=BUF[rev?'tapeRev':crush?'tapeCrush':'tape'];
+  if(!buf||!musicBus) return;
+  t=Math.max(t,AC.currentTime); const s=AC.createBufferSource(), g=AC.createGain(), dur=len/(loop?1:rate);
+  s.buffer=buf; s.playbackRate.value=rate; let at=pos+.003; if(rev) at=Math.max(0,buf.duration-pos-len);
+  g.gain.setValueAtTime(0,t); g.gain.linearRampToValueAtTime(v,t+.002); g.gain.setValueAtTime(v,t+Math.max(.004,dur-.006)); g.gain.linearRampToValueAtTime(0,t+dur);
+  if(o.sag) s.playbackRate.setTargetAtTime(o.sag,t,dur*.45);
+  if(loop){ s.loop=true; s.loopStart=at; s.loopEnd=at+loop; }
+  s.connect(g); if(pan){ const p=panner(pan); g.connect(p); p.connect(musicBus); } else g.connect(musicBus);
+  s.start(t,at); s.stop(t+dur+.01);
+}
+const curve=(pts,x)=>{ let i=1; while(i<pts.length-1&&pts[i][0]<x) i++; const [a,u]=pts[i-1],[c,w]=pts[i], q=Math.max(0,Math.min(1,(x-a)/(c-a))); return u*Math.pow(w/u,q); };
+const D1_STEP=[[12,.3],[18,.285],[24,.24],[30,.19],[36,.145],[42,.112],[48,.09],[54,.075],[60,.067]];   // length of one eighth note
+const D1_TRAVEL=[[0,1.35],[14,1.25],[30,.8],[45,.52],[60,.44]];                                           // how long a note takes to arrive
 function buildNameless1(level,song){
-  const k=songKit(level,song), {at,note,R,pick}=k; for(let q=0;q<4;q++) at(q*k.b,t=>P(q===3?'squk':'gam',t,q===3?4:[72,76,79][q],.3));
-  let T=k.T0, key=0, off=0, prev='', n=0; const END=T+51, X=()=>T-k.T0;
-  // the tune once, straight and innocent, so that the damage is noticeable
-  for(const [st,l] of [['box',16],['uke',16]]){ T=sunny(k,T,.115,l,st,0,'ok',off,1); off+=l; }
-  while(T<END){ const p=X()/51; let st; do st=pick(COSTUME); while(st===prev); prev=st;
-    const mode=pick(p<.25?['ok','ok','skip','rev']:['ok','rev','skip','clash','clash','melt']), l=pick([7,9,10,11,13,15]), s=pick([.066,.069,.073,.079])*(1.05-.05*p);
-    T=sunny(k,T,s,l,st,key,mode,off,pick([1,1,1,.975,1.03])); off=(off+l)%32; n++;
-    if(n%4===3){ const c=pick(COSTUME), kk=key; for(let q=0;q<3;q++) T=sunny(k,T,.076-.004*q,pick([3,5]),c,kk+q*2,'ok',off,1); }     // hop, hop, hop: up a step each time
-    if(n%5===4) key=(key+pick([1,2,4,7]))%12;
-    if(n%8===7){ tada(k,T,key,true); T+=.5; }                                     // "ta-da!" - but it is not over
-  }
-  off=0; for(let q=0;q<4;q++){ T=sunny(k,T,.0665,16,COSTUME[(q*3+1)%8],q*2,q%2?'clash':'ok',off,1); off+=16; }     // big parade
-  T+=.35; tada(k,T,8,false); T+=.42; at(T,t=>P('squk',t,5,.45)); note(T);          // and one last squeak
-  return finishX(k,song,T,.25);
+  warmB();
+  const k=songKit(level,song), {at,note,R,pick,b}=k, src=buildSong(1), E=b/2, S0=src.b*4, N8=TAPE_BARS*8;
+  const CLEAN=12; at(0,t=>tape(t,0,S0+CLEAN));                                     // count-in and five untouched bars
+  src.notes.forEach(n=>{ if(n.t<S0+CLEAN-.01) note(n.t,n.dir); });
+  const hits=new Set(src.notes.map(n=>Math.round((n.t-S0)/E)));                    // eighths that carry a note in A1's own chart
+  let T=k.T0+CLEAN, e=40, pat='LR', pi=0, sw=false; const X=()=>T-k.T0, LEN=58;
+  const hand=()=>{ if(pi%pat.length===0&&R()<.6){ pat=pick(STICK[pick(Object.keys(STICK))]); sw=R()<.5; pi=0; } const h=pat[pi++%pat.length]; return sw?(h==='L'?'R':'L'):h; };
+  // noise creeps in underneath
+  for(let x=17;x<LEN;x+=2.6-x*.03){ const q=(x-17)/41, v=.05+.3*q*q, ps=R()*1.4-.7; at(k.T0+x,t=>P('crk',t,q>.6?-5:0,v,0,ps)); }
+  for(let x=31;x<LEN;x+=2.3-x*.024){ const v=.05+.15*(x-31)/27, m=pick([-6,-2,0,3]); at(k.T0+x,t=>P('rip',t,m,v)); }
+  for(let x=42;x<LEN;x+=1.9){ const v=.05+.13*(x-42)/16; at(k.T0+x,t=>{ P('brk',t,-3,v); if(x>50) P('brk',t,-13,v*.8,0,.5); }); }
+  while(X()<LEN){
+    const x=X(), u=curve(D1_STEP,x), g=Math.min(1,(x-CLEAN)/34), pos=S0+(e%N8)*E, len=Math.min(E,u*1.05), r=R(), wild=g>.5;
+    const drift=g>.12&&R()<g*.7?pick([-1,1,1,6,-6,3]):0, rate=Math.pow(2,drift/12)*(wild&&R()<.25?pick([.5,1.5,2]):1), crush=R()<g*.45, ps=wild?R()*1.2-.6:0;
+    const play=(tt,p,l,o={})=>at(tt,t=>tape(t,p,l*(o.rate||rate),{rate,crush,pan:ps,v:1-.25*g,...o}));
+    const must=hits.has(e%N8)||(e%2===0&&g>.1)||R()<g*1.6;
+    if(g>.2&&e%2===0&&R()<g*1.1){ const m=[64,65,70,71,76,77][(e/2)%6]; at(T,t=>{ P('key',t,m,.1+.1*g,.4,ps); P('key',t,m+1,.1+.1*g,.4,-ps); if(wild) P('key',t,m-11,.13,.3); }); }   // wrong notes, a semitone apart
+    if(wild&&e%4===0) at(T,t=>P('bk',t,0,.3+.15*g)); if(g>.7&&e%4===2) at(T,t=>P('sn',t,0,.26));
+    if(r<g*.34+.05&&e>41){                   // stuck: the same scrap over and over, sometimes tightening
+      const c=u>.2?pick([2,3,4]):u>.12?pick([3,4,6]):pick([4,6,8]), q=Math.max(.07,u>.2?u*pick([.5,.5,.333]):u*(u>.12?.62:1)), sq=wild?pick([1,.94,1.05]):1; let d=q;
+      for(let j=0;j<c;j++){ const jj=j; play(T,pos,Math.min(E,d),{rate:rate*Math.pow(2,(wild?jj:0)/12)}); note(T,hand()); T+=d; d=Math.max(.067,d*sq); }
+      if(R()<.6) e++; continue; }
+    if(r<g*.34+.05+g*.13){ play(T,pos,len,{rev:true}); at(T,t=>P('tek',t,-2,.16)); if(must) note(T,hand()); }          // backwards
+    else if(r<g*.34+.05+g*.13+.06&&x>15){    // the program hangs: a buzzing grain, then it jumps somewhere else
+      const h=Math.max(.2,u*2); at(T,t=>tape(t,pos+.02,h*.9,{loop:pick2(e),v:.55})); note(T,hand()); T+=h; e=(R()*N8)|0; continue; }
+    else { play(T,pos,len); if(wild&&R()<.5) at(T,t=>tape(t,S0+((e*5)%N8)*E,len*1.06,{rate:1.0595,v:.5,pan:-ps})); if(must) note(T,hand()); }
+    T+=u; e+=wild&&R()<.3?pick([-3,-1,3,5,9]):1; }
+  // total collapse: three copies in clashing keys, clusters, kicks and noise
+  const F=T; for(let x=0;x<6.5;x+=1.1) at(F+x,t=>{ P('brk',t,-4,.15); P('brk',t,5,.12,0,-.6); P('rip',t,-3,.16); P('crk',t,-2,.28); });
+  for(let j=0;T<F+6.6;j++){ const q=.0665, p=S0+((j*7)%N8)*E, jj=j, st=j>>3;
+    at(T,t=>{ tape(t,p,q*1.9,{rate:Math.pow(2,(st%12)/12),v:.7}); tape(t,S0+((jj*3)%N8)*E,q*1.5,{rate:1.414,v:.45,pan:.6,crush:true}); if(jj%2) tape(t,p,q*1.5,{rev:true,v:.45,pan:-.6});
+      if(jj%3===0) P('gab',t,-3,.2,q); if(jj%8===0) P('cr',t,-2,.16); [0,1,6].forEach(h=>P('key',t,60+(jj*5)%24+h,.1,.09)); });
+    if(j%23!==22) note(T,hand()); T+=q; }
+  // it freezes solid ... and one last chord of the real song comes out as the tape runs down
+  at(T,t=>{ tape(t,S0+.02,1.1,{loop:.023,v:.6}); P('gab',t,-6,.4); }); note(T); T+=1.75;
+  at(T,t=>tape(t,S0,1.15,{rate:.9,sag:.3,v:1})); note(T);
+  const s=finishX(k,song,T,.4); s.travel=x=>curve(D1_TRAVEL,x-k.T0); return s;
 }
+const pick2=e=>[.021,.034,.013,.047][e%4];
 // D2: two tempos at once, bending against each other
 function buildNameless2(level,song){
   const k=songKit(level,song), {pick}=k; nameless(k,1); let T=k.T0, i=0;
@@ -2545,7 +2568,7 @@ function showSongSel(){
     <span class="nm"><b>${songName(i)}</b><small>${songGenre(i)}${s.showBpm===false?'':' ♩='+s.bpm}</small></span>
     <span class="df"><em>${diffName(i)}</em><small>${cleared[i]?'<i class="clr">CLEAR</i> ':''}BEST ${songBest[i]}</small></span></button>`; }).join('');
   $('#songList').querySelectorAll('.song[data-i]').forEach(b=>b.onclick=()=>{ initAudio(); sfx.pick(); startRhythm(+b.dataset.i); });
-  $('#songsel').hidden=false; setTimeout(warmIdle,300);
+  $('#songsel').hidden=false; setTimeout(warmIdle,300); if(AC && side===3) setTimeout(()=>{ if(state==='select') loadTape(); },150);
   setTimeout(()=>$('#songList .song')?.focus({preventScroll:true}),50);
 }
 /* note speed: a multiplier on how fast marks travel; timing and scoring stay the same */
@@ -2553,6 +2576,8 @@ let noteSpeed=1;
 const SPD_MIN=.3, SPD_MAX=5;
 function setSpeed(v,save=true){ noteSpeed=Math.round(Math.max(SPD_MIN,Math.min(SPD_MAX,v))*10)/10; $('#spdVal').textContent='×'+noteSpeed.toFixed(1); if(save) store.set('peshu-speed',noteSpeed); }
 function startRhythm(idx){
+  if(SONGS[idx].tape && AC && !BUF.tape && !startRhythm.waited){    // this song needs a recording of another one first (well under a second)
+    const st=state; loadTape().then(()=>{ if(state!==st) return; startRhythm.waited=true; try{ startRhythm(idx); } finally { startRhythm.waited=false; } }); return; }
   clearAll(); mode='rhythm'; enterPlayUI();
   const song=buildSong(idx+1);
   $('#lane').classList.toggle('dense', idx>=2);
@@ -2576,7 +2601,7 @@ function startRhythm(idx){
 function rhythmLoop(){
   if(!RM.running) return;
   RM.pump();
-  const now=audioNow(), A=RM.approach, top=8;
+  const now=audioNow(), A=RM.song.travel ? RM.song.travel(now-RM.t0)/noteSpeed : RM.approach, top=8;
   // count-in display
   const into=now-RM.t0;
   if(into>=0 && into<(RM.song.count||4)*RM.song.b){ const n=Math.floor(into/RM.song.b)+1; if(RM.lastCount!==n){ RM.lastCount=n; big(String(n),false,RM.song.b*900); } }
