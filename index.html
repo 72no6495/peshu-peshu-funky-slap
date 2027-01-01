@@ -230,6 +230,12 @@ html[lang="en"] .stage:not(.land) .side span{font-size:calc(2.4*var(--u))}
 .mode{display:grid;grid-template-columns:calc(11*var(--u)) 1fr auto;align-items:center;gap:calc(3*var(--u));text-align:left;width:100%;padding:calc(3.2*var(--u)) calc(3.6*var(--u));
   border-radius:calc(3*var(--u));border:calc(.6*var(--u)) solid var(--line);background:rgba(29,21,55,.92);color:var(--ink);font-family:var(--f-ui);cursor:pointer;
   transition:border-color .12s,translate .12s}
+.autobar{display:flex;align-items:center;gap:calc(1.2*var(--u));width:100%;margin-top:calc(-1.4*var(--u))}
+.autobar[hidden]{display:none}
+.autobar span{font-size:calc(2.9*var(--u));color:var(--muted);white-space:nowrap;margin-inline:calc(1*var(--u))}
+.autobar button{flex:1 1 0;min-width:0;padding:calc(2.1*var(--u)) 0;border-radius:calc(2*var(--u));border:calc(.5*var(--u)) solid var(--line);background:rgba(29,21,55,.92);color:var(--muted);font:calc(3.2*var(--u))/1 var(--f-display);white-space:nowrap;cursor:pointer;touch-action:manipulation}
+.autobar button[aria-checked="true"]{border-color:var(--ok);background:var(--ok);color:var(--bg)}
+.autobar button:focus-visible{outline:calc(.6*var(--u)) solid var(--hit);outline-offset:calc(.4*var(--u))}
 .mode:hover{border-color:var(--hit);translate:0 calc(-.5*var(--u))}
 .mode .ic{width:calc(11*var(--u));height:calc(11*var(--u));display:grid;place-items:center;border-radius:calc(2.4*var(--u));background:var(--c);color:var(--bg);font:calc(6*var(--u))/1 var(--f-display)}
 .mode b{display:block;font:calc(5.2*var(--u))/1.1 var(--f-display)}
@@ -726,6 +732,7 @@ html.fsmode #title .custbtn{top:max(var(--edge-y),calc(3*var(--u)));left:max(var
       </div>
       <div class="modes">
         <button class="mode" data-mode="speed" style="--c:var(--hit)"><div class="ic" data-t="ic_speed"></div><div><b data-t="m_speed"></b><span data-t="m_speed_d"></span></div><em>BEST<strong data-best="speed">0</strong></em></button>
+        <div class="autobar" id="speedAuto" role="radiogroup" hidden></div>
         <button class="mode" data-mode="rhythm" style="--c:var(--left)"><div class="ic" data-t="ic_rhythm"></div><div><b data-t="m_rhythm"></b><span data-t="m_rhythm_d"></span></div><em>BEST<strong data-best="rhythm">0</strong></em></button>
         <button class="mode" data-mode="memory" style="--c:var(--right)"><div class="ic" data-t="ic_memory"></div><div><b data-t="m_memory"></b><span data-t="m_memory_d"></span></div><em>BEST<strong data-best="memory">0</strong></em></button>
       </div>
@@ -826,7 +833,7 @@ const I18N = {
     syncMinus:'譜面を早める', syncPlus:'譜面を遅らせる', demo:'お手本プレイ', drumMode:'ドラム操作', drumL:'左ペシュ', drumR:'右ペシュ', back:'もどる',
     locked:b=>`${b?'B面の':''}1〜8曲目を全部クリアで解放`, sides:['A面','B面','ボーナス','詳細不明'], sideNeed:n=>`あと${n}曲`, sideLocked:(sd,n)=>`${['','A面','B面','ボーナス'][sd]}をあと${n}曲クリアすると「${['','B面','ボーナス','詳細不明'][sd]}」が遊べます`,
     speed:'譜面の速さ', speedHelp:'長押しで一気に変更', speedMinus:'譜面を遅くする', speedPlus:'譜面を速くする',
-    unlockedSide:n=>` ／ 「${n}」が解放された！`, unlockedSideBig:n=>`${n}<br>解放!`, demoNow:'▶ お手本プレイ中',
+    unlockedSide:n=>` ／ 「${n}」が解放された！`, unlockedSideBig:n=>`${n}<br>解放!`, demoNow:'▶ お手本プレイ中', autoOpts:['OFF','ふつう','速い','最速'], autoSecret:'……裏技発動！ スピードモードの「お手本プレイ」が解放された', autoSecretBig:'裏技!<br>お手本プレイ解放', autoTry:'お手本を見る', autoEnd:'お手本プレイ', autoStop:'✕ でいつでも終了', autoReason:n=>`「${n}」で自動プレイ（記録には残りません）`, autoTime:'プレイ時間', autoRate:'1秒あたりのビンタ数',
     songN:(n,b)=>`${['','B面 ','ボーナス ','詳細不明 '][b]}${n}曲目`, slaps:'ビンタ数', limit:s=>`猶予 ${s}秒`, timeUp:'時間切れ！',
     wrongSide:d=>`逆だ！ 正解は${d}`, lvReached:'到達レベル', finalLimit:'最終の猶予', sec:s=>`${s}秒`,
     wrong:'逆!', ko:(n,p)=>`「${n}」で力尽きた（${p}%地点）`,
@@ -892,7 +899,7 @@ const I18N = {
     syncMinus:'Notes earlier', syncPlus:'Notes later', demo:'Demo play', drumMode:'Drum style', drumL:'Left slap', drumR:'Right slap', back:'Back',
     locked:b=>`Clear ${b?'side B ':''}songs 1–8 to unlock`, sides:['SIDE A','SIDE B','BONUS','UNKNOWN'], sideNeed:n=>`${n} to go`, sideLocked:(sd,n)=>`Clear ${n} more ${['','side A','side B','bonus'][sd]} song${n>1?'s':''} to open ${['','side B','the bonus songs','Unknown'][sd]}`,
     speed:'Note speed', speedHelp:'Hold to change quickly', speedMinus:'Slower notes', speedPlus:'Faster notes',
-    unlockedSide:n=>` / ${n} unlocked!`, unlockedSideBig:n=>`${n}<br>UNLOCKED!`, demoNow:'▶ DEMO PLAY',
+    unlockedSide:n=>` / ${n} unlocked!`, unlockedSideBig:n=>`${n}<br>UNLOCKED!`, demoNow:'▶ DEMO PLAY', autoOpts:['OFF','Normal','Fast','Max'], autoSecret:'...Secret move! Demo play unlocked for Speed mode', autoSecretBig:'SECRET!<br>DEMO PLAY UNLOCKED', autoTry:'Watch the demo', autoEnd:'DEMO PLAY', autoStop:'Press ✕ to stop', autoReason:n=>`Played automatically at "${n}" (not recorded)`, autoTime:'Time', autoRate:'Slaps per second',
     songN:(n,b)=>`${['Song ','B-','Bonus ','Unknown '][b]}${n}`, slaps:'SLAPS', limit:s=>`Limit ${s}s`, timeUp:'Time up!',
     wrongSide:d=>`Wrong side! It was ${d}`, lvReached:'Level reached', finalLimit:'Final limit', sec:s=>`${s}s`,
     wrong:'WRONG!', ko:(n,p)=>`Knocked out in "${n}" (${p}% through)`,
@@ -964,7 +971,7 @@ function applyLang(){
   $('#hint').dataset.touch = touchUI() ? '1' : '';
   if(typeof applyOrient==='function' && $('#orientBtn')) applyOrient();
 }
-function setLang(l){ LANG=l; store.set('peshu-lang', l); applyLang(); applyFs(); refreshBest(); if(state==='select') showSongSel(); if(!$('#help').hidden) renderHelp(); if(!$('#shop').hidden) renderShop(); }
+function setLang(l){ LANG=l; store.set('peshu-lang', l); applyLang(); applyFs(); refreshBest(); renderSpeedAuto(); if(state==='select') showSongSel(); if(!$('#help').hidden) renderHelp(); if(!$('#shop').hidden) renderShop(); }
 
 /* ---------- share (adds the page link when the game is served from the web) ---------- */
 let toastTimer;
@@ -2474,7 +2481,7 @@ function enterPlayUI(){
   hud.hearts.hidden=true; hud.combo.hidden=true; hud.dots.hidden=true; hud.phase.hidden=true; hud.gauge.hidden=false; hud.phase.style.color='';
 }
 function toTitle(){
-  clearAll(); state='title'; mode=null; refreshBest();
+  clearAll(); state='title'; mode=null; refreshBest(); renderSpeedAuto();
   $('#hudwrap').hidden=true; $('#lane').hidden=true; $('#hint').hidden=true; $('#result').hidden=true; $('#songsel').hidden=true; $('#help').hidden=true; $('#shop').hidden=true; $('#tryui').hidden=true; $('#tutbox').hidden=true; $('#title').hidden=false;
   showFrame('BGND');
 }
@@ -2499,14 +2506,53 @@ function speedLayout(){
 function speedPush(){ const dir=Math.random()<.5?'L':'R'; const i=S.queue.length; S.queue.push({dir, el:makeMark(dir, FACE_Y-(i+1)*ROW)}); }
 function speedGrace(){ return Math.max(0.5, 1.0-0.1*(S.level-1)); }
 function speedHud(){ hud.lv.textContent='LV '+S.level; hud.sub.textContent=t('limit',speedGrace().toFixed(1)); hud.score.textContent=S.score; }
+/* demo play for speed mode. Unlocked by letting the timer run out twice in a row without a single slap.
+   speedAuto: 0 off, 1 normal, 2 fast, 3 as fast as the device can go */
+let speedAuto=0, speedAutoOpen=false, speedIdle=0;
+const AUTO_RATE=[0,5,15];                    // slaps per second
+function renderSpeedAuto(){
+  const el=$('#speedAuto'); el.hidden=!speedAutoOpen; if(!speedAutoOpen) return;
+  el.setAttribute('aria-label',t('demo'));
+  el.innerHTML=`<span>${t('demo')}</span>`+t('autoOpts').map((n,i)=>`<button role="radio" aria-checked="${i===speedAuto}" data-a="${i}">${n}</button>`).join('');
+  el.querySelectorAll('button').forEach(b=>b.onclick=()=>{ initAudio(); sfx.pick(); speedAuto=+b.dataset.a; renderSpeedAuto(); el.querySelector(`[data-a="${speedAuto}"]`).focus({preventScroll:true}); });
+}
+function autoLoop(now){
+  if(!S.running) return;
+  const dt=Math.min(.1,Math.max(0,(now-S.prev)/1000)); S.prev=now; S.time+=dt;
+  if(S.auto<3){                              // one real slap at a time
+    S.due+=dt*AUTO_RATE[S.auto];
+    while(S.due>=1 && S.running){ S.due--; speedInput(S.queue[0].dir,true); }
+    setGauge(1-(now-S.last)/1000/speedGrace());
+  } else turbo(now);
+  loopId=requestAnimationFrame(autoLoop);
+}
+// Top speed: read the next side, count the slap, draw a new mark - as many times as fit into part of each frame.
+// Only the newest state is drawn and heard, at most 20 times a second (the hit effect 10), so the screen does not flicker.
+function turbo(now){
+  const end=performance.now()+7, q=S.q; let h=S.h, n=S.score, r=S.seed;
+  do{ for(let i=0;i<2000;i++){ r^=r<<13; r^=r>>>17; r^=r<<5; q[h]=r&1; h=h===5?0:h+1; n++; } } while(performance.now()<end);
+  S.h=h; S.score=n; S.seed=r; S.level=1+Math.floor(n/100);
+  hud.score.textContent=n;
+  if(now-S.drawn<50) return; S.drawn=now;
+  S.queue.forEach((m,i)=>{ const d=q[(h+i)%6]?'R':'L'; if(m.dir!==d){ m.dir=d; m.el.className='mark '+d; m.el.style.left=LANE_X[d]; m.el.lastElementChild.textContent=sideName(d); } });
+  S.beat=(S.beat||0)+1; const d=S.beat&2?'R':'L'; if(S.beat&1) hitAnim(d); slapSound(S.beat&1?'R':'L',.6); hud.lv.textContent='LV '+S.level; hud.sub.textContent=t('autoStop');
+}
+function endAuto(){                          // ✕ during demo play: show how far it got
+  S.running=false; const s=Math.max(.1,S.time), f=x=>x.toLocaleString(LANG==='ja'?'ja-JP':'en-US',{maximumFractionDigits:x<100?1:0});
+  showResult({mode:'speed', noSave:true, head:t('autoEnd'), title:t('m_speed'), score:S.score, label:t('slaps'), reason:t('autoReason',t('autoOpts')[S.auto]),
+    stats:[[t('lvReached'),'LV '+f(S.level)],[t('autoTime'),t('sec',s.toFixed(1))],[t('autoRate'),f(S.score/s)]]});
+}
 function startSpeed(){
   clearAll(); mode='speed'; enterPlayUI();
-  Object.assign(S,{score:0, level:1, queue:[], running:false, last:0}); armBest(best.speed);
+  Object.assign(S,{score:0, level:1, queue:[], running:false, last:0, auto:speedAuto, inputs:0, time:0, due:1, drawn:0, beat:0}); armBest(best.speed);
+  if(S.auto){ speedIdle=0; hud.phase.hidden=false; hud.phase.textContent=t('demoNow'); hud.phase.style.color='var(--ok)'; }
   hud.label.textContent=t('slaps');
   for(let i=0;i<6;i++) speedPush();
   requestAnimationFrame(speedLayout);
   speedHud(); setGauge(1);
-  countdown(()=>{ state='play'; S.running=true; S.last=performance.now(); loopId=requestAnimationFrame(speedLoop); });
+  countdown(()=>{ state='play'; S.running=true; S.last=S.prev=performance.now();
+    if(S.auto===3){ S.q=Uint8Array.from(S.queue,x=>x.dir==='R'?1:0); S.h=0; S.seed=(Math.random()*2**31|0)||1; setGauge(1); }
+    loopId=requestAnimationFrame(S.auto?autoLoop:speedLoop); });
 }
 function speedLoop(now){
   if(!S.running) return;
@@ -2515,8 +2561,9 @@ function speedLoop(now){
   if(frac<=0){ speedFail(t('timeUp')); return; }
   loopId=requestAnimationFrame(speedLoop);
 }
-function speedInput(dir){
-  if(!S.running) return;
+function speedInput(dir, bot){
+  if(!S.running || (S.auto && !bot)) return;
+  S.inputs++;
   const need=S.queue[0].dir;
   hitAnim(dir); slapSound(dir);
   if(dir!==need){ speedFail(t('wrongSide',t(need+'w'))); return; }
@@ -2530,8 +2577,11 @@ function speedInput(dir){
 function speedFail(reason){
   S.running=false; state='over'; sfx.fail(); flash(true); setGauge(0);
   big('✕',false,700);
-  later(()=>showResult({mode:'speed', title:t('m_speed'), score:S.score, label:t('slaps'), reason,
-    stats:[[t('lvReached'),'LV '+S.level],[t('finalLimit'),t('sec',speedGrace().toFixed(1))]]}), 1000);
+  // 裏技: 一度も叩かずに2回連続で時間切れ → お手本プレイ解放
+  speedIdle = S.inputs===0 ? speedIdle+1 : 0; let found=false;
+  if(speedIdle>=2){ speedIdle=0; if(!speedAutoOpen){ found=speedAutoOpen=true; store.set('peshu-secret-speed','1'); reason=t('autoSecret'); later(()=>{ sfx.level(); big(t('autoSecretBig'),true,1900); },300); } }
+  later(()=>showResult({mode:'speed', title:t('m_speed'), score:S.score, label:t('slaps'), reason, back: found ? [t('autoTry'),()=>{ speedAuto=1; startSpeed(); }] : null,
+    stats:[[t('lvReached'),'LV '+S.level],[t('finalLimit'),t('sec',speedGrace().toFixed(1))]]}), found?2200:1000);
 }
 
 /* ---------- RHYTHM ---------- */
@@ -2755,7 +2805,7 @@ const runBest={prev:0, shown:false};
 function armBest(prev){ runBest.prev=prev||0; runBest.shown=false; }
 function checkBest(score){
   if(runBest.shown || runBest.prev<=0 || score<=runBest.prev) return;
-  if(mode==='rhythm' && RM.auto) return;
+  if((mode==='rhythm' && RM.auto) || (mode==='speed' && S.auto)) return;
   runBest.shown=true;
   const el=document.createElement('div'); el.className='bestpop';
   el.innerHTML=`${t('newBest')}<small>${t('prevBest',runBest.prev)}</small>`;
@@ -2772,7 +2822,7 @@ function renderResult(o){
   const isNewTop = o.noSave ? false : saveBest(o.mode, o.score);
   const isNew = o.isNew ?? isNewTop;
   $('#resMode').textContent=o.sub||t('modeTitle',o.title);
-  const head=$('#resHead'); head.textContent=o.clear?'CLEAR!':'GAME OVER'; head.classList.toggle('clear',!!o.clear);
+  const head=$('#resHead'); head.textContent=o.head||(o.clear?'CLEAR!':'GAME OVER'); head.classList.toggle('clear',!!(o.clear||o.head));
   $('#resReason').textContent=o.reason||'';
   $('#resLabel').textContent=o.label; $('#resScore').textContent=o.score;
   $('#resNew').hidden=!isNew;
@@ -2828,7 +2878,7 @@ window.addEventListener('keydown', e=>{
   else if(lk==='ArrowRight'||lk==='f'||lk==='j'){ e.preventDefault(); input('R'); }
 });
 document.querySelectorAll('.mode').forEach(b=>b.addEventListener('click',()=>{ initAudio(); sfx.pick(); START[b.dataset.mode](true); }));
-$('#quit').addEventListener('click', ()=>{ sfx.pick(); toTitle(); });
+$('#quit').addEventListener('click', ()=>{ sfx.pick(); if(mode==='speed' && state==='play' && S.auto) endAuto(); else toTitle(); });
 $('#selBack').addEventListener('click', ()=>{ sfx.pick(); toTitle(); });
 
 /* ---------- rhythm: drum style ----------
@@ -3456,6 +3506,7 @@ $('#helpTut').addEventListener('click', ()=>{ $('#help').hidden=true; startTutor
 function loadSave(){
   for(const k in best) best[k]=+(store.get('peshu-best-'+k)||0);
   SONGS.forEach((_,i)=>{ songBest[i]=+(store.get(bestKey(i))||0); cleared[i]=store.get('peshu-clear-'+i)==='1'; });
+  speedAutoOpen=store.get('peshu-secret-speed')==='1'; renderSpeedAuto();
   secrets=[store.get('peshu-secret')==='1', store.get('peshu-secret-b')==='1']; side=Math.max(0,Math.min(3,+store.get('peshu-side')||0));
   setSpeed(+store.get('peshu-speed')||1,false);
   syncOffset=+(store.get('peshu-sync')||0)||0; showSync();
